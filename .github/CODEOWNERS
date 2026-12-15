@@ -1,10 +1,8 @@
-# Member B – Data Pipeline and Backtesting
-/data/ @Richa-techhub
-/backtester/ @Richa-techhub
+# CODEOWNERS lists the VALIDATOR of each folder, not the builder.
+# Names match VALIDATION.md.
 
-# Member C – Exchange and Market-Making Bots
-/exchange/ @Vansu18
-/bots/ @Vansu18
-
-# Member A – Research
-/research/ @nishtha1111
+/data/         @nishtha1111
+/backtester/   @Vansu18
+/exchange/     @nishtha1111
+/bots/         @Richa-techhub
+/research/     @Vansu18
