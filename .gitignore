@@ -34,3 +34,11 @@ Thumbs.db
 # IDE settings
 .vscode/
 .idea/
+
+# Downloaded reference files
+data/reference/AverageMarketCapitalization30Jun2026.xlsx
+data/reference/ind_nifty500list.csv
+
+# Downloaded reference files
+data/reference/AverageMarketCapitalization30Jun2026.xlsx
+data/reference/ind_nifty500list.csv
