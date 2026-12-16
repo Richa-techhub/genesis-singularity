@@ -26,6 +26,7 @@ data/*.sqlite
 # Logs and temporary files
 *.log
 *.tmp
+data/logs/
 
 # Operating system files
 .DS_Store
