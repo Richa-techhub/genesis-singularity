@@ -1,8 +1,8 @@
-# Validators (per Git & Data Guide Section 4 and VALIDATION.md)
-# List each component folder's validator, not its builder, so GitHub requests
-# the validator's approval on every pull request touching that folder.
-/data/ @nishtha1111
-/backtester/ @Vansu18
-/exchange/ @nishtha1111
-/bots/ @Richa-techhub
-/research/ @Vansu18
+# CODEOWNERS lists the VALIDATOR of each folder, not the builder.
+# Names match VALIDATION.md.
+
+/data/         @nishtha1111
+/backtester/   @Vansu18
+/exchange/     @nishtha1111
+/bots/         @Richa-techhub
+/research/     @Vansu18
