@@ -1,7 +1,11 @@
-# Python cache
+# Python cache and build output
 __pycache__/
 *.py[cod]
 *.pyo
+build/
+dist/
+*.egg-info/
+.pytest_cache/
 
 # Virtual environments
 venv/
@@ -11,17 +15,22 @@ env/
 # Jupyter
 .ipynb_checkpoints/
 
-# Downloaded datasets and raw data
+# Downloaded datasets, raw data, and pipeline logs
 data/raw/
 data/processed/
+data/logs/
 data/*.csv
 data/*.parquet
 data/*.db
 data/*.sqlite
+data/reference/AverageMarketCapitalization30Jun2026.xlsx
+data/reference/ind_nifty500list.csv
 
-# Environment variables and secrets
+# Environment variables, API keys, and secrets
 .env
 .env.*
+*.pem
+*.key
 
 # Logs and temporary files
 *.log

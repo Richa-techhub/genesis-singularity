@@ -1,10 +1,8 @@
-# Member B – Data Pipeline and Backtesting
-/data/ @Richa-techhub
-/backtester/ @Richa-techhub
-
-# Member C – Exchange and Market-Making Bots
-/exchange/ @Vansu18
-/bots/ @Vansu18
-
-# Member A – Research
-/research/ @nishtha1111
+# Validators (per Git & Data Guide Section 4 and VALIDATION.md)
+# List each component folder's validator, not its builder, so GitHub requests
+# the validator's approval on every pull request touching that folder.
+/data/ @nishtha1111
+/backtester/ @Vansu18
+/exchange/ @nishtha1111
+/bots/ @Richa-techhub
+/research/ @Vansu18
