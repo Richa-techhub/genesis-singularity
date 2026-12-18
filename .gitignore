@@ -35,6 +35,7 @@ data/reference/ind_nifty500list.csv
 # Logs and temporary files
 *.log
 *.tmp
+data/logs/
 
 # Operating system files
 .DS_Store
@@ -43,3 +44,11 @@ Thumbs.db
 # IDE settings
 .vscode/
 .idea/
+
+# Downloaded reference files
+data/reference/AverageMarketCapitalization30Jun2026.xlsx
+data/reference/ind_nifty500list.csv
+
+# Downloaded reference files
+data/reference/AverageMarketCapitalization30Jun2026.xlsx
+data/reference/ind_nifty500list.csv
