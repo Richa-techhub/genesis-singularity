@@ -94,5 +94,5 @@ pytest -v
 ## Limits
 
 - **Private repo ruleset enforcement:** GitHub warns that the `Protect main` ruleset is not enforced on this private repository under the current account plan (GitHub Pro / Student Developer Pack or public visibility is required for enforcement).
-- **Pending Week 0 items:** Individual PR merges to `main` from Member A (`@nishtha1111`), Member B (`@Richa-techhub`), and Member C (`@Vansu18`) are still pending; Week 1 data-pipeline work on `member-b` has not yet been merged or validated.
+- **Pending Week 0 / Week 1 items:** PR #1 merged `TEAM.md` and initial `data/` scripts (`select_universe.py`, `download_bhavcopy.py`, `process_bhavcopy.py`) plus `data/reference/*.csv` onto `main`, and PR #2 merged `CODEOWNERS`; PR #3 (`chore/week0-governance`) and Member A's unmerged branch (`member-a/research`) remain pending on `main`, and Week 1 corporate-action adjustments, Section 9 check logs, and Member A (`@nishtha1111`) validation sign-off remain pending.
 - **Component scope:** Week 1–4 functional test cases remain `Not run` until their respective feature PRs are opened.

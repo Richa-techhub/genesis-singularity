@@ -2,7 +2,7 @@
 
 Quantitative trading system built from scratch for the Genesis 2.0 Singularity track. The project consists of two halves: an NSE daily data pipeline, look-ahead-free backtesting engine, and strategy research note (Research Half), plus a limit order book, matching engine, and market-making bot (Execution Half).
 
-> **Current Scope (Week 0):** Repository governance, documentation, baseline structure tests, and CI configuration are set up on `chore/week0-governance`. Week 1+ data-pipeline, backtesting, exchange, bot, and strategy code is not yet merged into `main`.
+> **Current Scope (Week 0):** Repository governance, documentation, baseline structure tests, and CI configuration are prepared on `chore/week0-governance`. PR #1 has merged [`TEAM.md`](./TEAM.md) and initial `data/` pipeline scripts onto `main` (Week 1 corporate-action adjustments, Section 9 sanity-check logging, and Member A validation remain pending), while `backtester/`, `exchange/`, `bots/`, and `research/` remain Week 0 scaffolds.
 
 ## Repository Structure
 
@@ -61,5 +61,6 @@ Expected output: all baseline Week 0 structure, governance, `.gitignore`, `CODEO
 
 ## Verification and Support
 
+- See [team members and responsibilities](./TEAM.md).
 - See [the validation plan and test record](./VALIDATION.md) for acceptance criteria, reproduction commands, and known limits.
 - Report bugs or audit findings as GitHub Issues (one issue per problem) and reference them in fix PRs with `Fixes #<issue-number>`. Include the exact command run, Python version, OS, and terminal output (without secrets or private data).
