@@ -23,10 +23,10 @@ This file tracks reproducible validation across Week 0 repository governance and
 
 ### Week 0 Baseline Governance Run
 
-- **Date and reviewer:** `[fill after PR review by validator]`
-- **Commit, OS, and Python version:** `[fill exact commit SHA, OS, and python --version after running]`
-- **Inputs:** Repository files on target branch (`README.md`, component `README.md`s, `.github/CODEOWNERS`, `.github/pull_request_template.md`, `.gitignore`, `.github/workflows/ci.yml`, `tests/`)
-- **Evidence:** `[link to GitHub Actions CI run or saved log]`
+- **Date and reviewer:** Local builder run on `2026-12-21` by `@Richa-techhub`; validator identity and review date `[pending PR #3 validator review]`
+- **Commit, OS, and Python version:** Commit `868c0e4a260e948a294e76dbb36454003fdc5fa2`, Microsoft Windows 10.0.26300, Python 3.13.17
+- **Inputs:** Repository files on `chore/week0-governance` (`868c0e4a260e948a294e76dbb36454003fdc5fa2`: `README.md`, component `README.md`s, `.github/CODEOWNERS`, `.github/pull_request_template.md`, `.gitignore`, `.github/workflows/ci.yml`, `requirements.txt`, `tests/test_week0_governance.py`)
+- **Evidence:** [PR #3 GitHub Actions CI run 50254445110](https://github.com/Richa-techhub/genesis-singularity/actions/runs/50254445110) (confirmed green on PR #3); local `python -m unittest discover -s tests -v` passed 7/7 tests
 
 ## Reproduce
 
@@ -48,8 +48,8 @@ pytest -v
 
 | ID | Check | Expected | Observed | Status |
 |---|---|---|---|---|
-| `W0-01` | Baseline structure, CODEOWNERS, PR template, `.gitignore`, and Markdown link tests (`tests/test_week0_governance.py`) | Exit code `0`, all test cases pass | - | `Not run` |
-| `W0-02` | GitHub Actions CI workflow on PR to `main` | Workflow passes `pytest -v` on PR | - | `Not run` |
+| `W0-01` | Baseline structure, CODEOWNERS, PR template, `.gitignore`, and Markdown link tests (`tests/test_week0_governance.py`) | Exit code `0`, all test cases pass | `python -m unittest discover -s tests -v`: 7 passed, 0 failed (commit `868c0e4a260e948a294e76dbb36454003fdc5fa2`, Microsoft Windows 10.0.26300, Python 3.13.17; run `2026-12-21` by `@Richa-techhub`, pending validator review) | `Pass` |
+| `W0-02` | GitHub Actions CI workflow on PR to `main` | Workflow passes `pytest -v` on PR | Green on PR #3 ([Actions run 50254445110](https://github.com/Richa-techhub/genesis-singularity/actions/runs/50254445110)) | `Pass` |
 | `W0-03` | GitHub `Protect main` ruleset active & enforced | PR + 1 approval + block force push + required CI check enforced | - | `Not run` |
 | `W0-04` | Every team member (`@Richa-techhub`, `@nishtha1111`, `@Vansu18`) merges one real PR to `main` | 3 merged PRs via merge commit | - | `Not run` |
 
