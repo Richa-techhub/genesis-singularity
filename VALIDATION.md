@@ -23,10 +23,11 @@ This file tracks reproducible validation across Week 0 repository governance and
 
 ### Week 0 Baseline Governance Run
 
-- **Date and reviewer:** Local builder run on `2026-12-21` by `@Richa-techhub`; validator identity and review date `[pending PR #3 validator review]`
-- **Commit, OS, and Python version:** Commit `868c0e4a260e948a294e76dbb36454003fdc5fa2`, Microsoft Windows 10.0.26300, Python 3.13.17
-- **Inputs:** Repository files on `chore/week0-governance` (`868c0e4a260e948a294e76dbb36454003fdc5fa2`: `README.md`, component `README.md`s, `.github/CODEOWNERS`, `.github/pull_request_template.md`, `.gitignore`, `.github/workflows/ci.yml`, `requirements.txt`, `tests/test_week0_governance.py`)
-- **Evidence:** [PR #3 GitHub Actions CI run 50254445110](https://github.com/Richa-techhub/genesis-singularity/actions/runs/50254445110) (confirmed green on PR #3); local `python -m unittest discover -s tests -v` passed 7/7 tests
+- **Builder run:** Local builder run on `2026-12-21` by `@Richa-techhub`; commit `868c0e4a260e948a294e76dbb36454003fdc5fa2`, Microsoft Windows 10.0.26300, Python 3.13.17; `python -m unittest discover -s tests -v` passed 7/7 tests; [CI run 50254445110](https://github.com/Richa-techhub/genesis-singularity/actions/runs/50254445110) passed on `868c0e4`
+- **Validator run:** Independent review on `2026-12-24` by `@nishtha1111`; branch `chore/week0-governance`, commit `1e82c19328fe9bc3d031ff4357aafcc55f9ede25`, Windows 11 (`10.0.26300`, AMD64), Python `3.14.7`; working tree clean before and after
+- **Inputs:** Repository files on `chore/week0-governance` (`868c0e4a260e948a294e76dbb36454003fdc5fa2` / `1e82c19328fe9bc3d031ff4357aafcc55f9ede25`: `README.md`, component `README.md`s, `.github/CODEOWNERS`, `.github/pull_request_template.md`, `.gitignore`, `.github/workflows/ci.yml`, `requirements.txt`, `tests/test_week0_governance.py`)
+- **Validator command and result:** `python -m unittest discover -s tests -v` — 7 tests passed, 0 failed (`0.013s`, exit code `0`)
+- **CI evidence:** [CI run 50892819984](https://github.com/Richa-techhub/genesis-singularity/actions/runs/50892819984) on `1e82c19` (passed); [CI run 50254445110](https://github.com/Richa-techhub/genesis-singularity/actions/runs/50254445110) on `868c0e4` (passed, preserved)
 
 ## Reproduce
 
@@ -48,9 +49,9 @@ pytest -v
 
 | ID | Check | Expected | Observed | Status |
 |---|---|---|---|---|
-| `W0-01` | Baseline structure, CODEOWNERS, PR template, `.gitignore`, and Markdown link tests (`tests/test_week0_governance.py`) | Exit code `0`, all test cases pass | `python -m unittest discover -s tests -v`: 7 passed, 0 failed (commit `868c0e4a260e948a294e76dbb36454003fdc5fa2`, Microsoft Windows 10.0.26300, Python 3.13.17; run `2026-12-21` by `@Richa-techhub`, pending validator review) | `Pass` |
-| `W0-02` | GitHub Actions CI workflow on PR to `main` | Workflow passes `pytest -v` on PR | Green on PR #3 ([Actions run 50254445110](https://github.com/Richa-techhub/genesis-singularity/actions/runs/50254445110)) | `Pass` |
-| `W0-03` | GitHub `Protect main` ruleset active & enforced | PR + 1 approval + block force push + required CI check enforced | - | `Not run` |
+| `W0-01` | Baseline structure, CODEOWNERS, PR template, `.gitignore`, and Markdown link tests (`tests/test_week0_governance.py`) | Exit code `0`, all test cases pass | Builder (`@Richa-techhub`, `2026-12-21`, commit `868c0e4`, Windows `10.0.26300`, Python `3.13.17`): 7 passed, 0 failed. Validator (`@nishtha1111`, `2026-12-24`, branch `chore/week0-governance`, commit `1e82c19`, Windows 11 `10.0.26300` AMD64, Python `3.14.7`, clean tree before/after): `python -m unittest discover -s tests -v` — 7 tests passed, 0 failed (`0.013s`, exit code `0`). | `Pass` |
+| `W0-02` | GitHub Actions CI workflow on PR to `main` | Workflow passes `pytest -v` on PR | [CI run 50892819984](https://github.com/Richa-techhub/genesis-singularity/actions/runs/50892819984) on `1e82c19` (passed); [CI run 50254445110](https://github.com/Richa-techhub/genesis-singularity/actions/runs/50254445110) on `868c0e4` (passed, preserved) | `Pass` |
+| `W0-03` | GitHub `Protect main` ruleset active & enforced | PR + 1 approval + block force push + required CI check enforced | Active ruleset `Protect main` (ID `29565290`) on public repo: PR required with 1 approval, stale reviews dismissed, last-push approval required, review threads must be resolved, merge commits only, force pushes and branch deletion restricted, required status check `CI / test (pull_request)`. Caveats: `require_code_owner_review` is `false`, `strict_required_status_checks_policy` is `false`, required check context vs actual test check-run name still needs GitHub UI confirmation, and legacy branch-protection endpoint returned HTTP 401. | `Partial` |
 | `W0-04` | Every team member (`@Richa-techhub`, `@nishtha1111`, `@Vansu18`) merges one real PR to `main` | 3 merged PRs via merge commit | - | `Not run` |
 
 ### Week 1 — Data Pipeline (`data/`, Validator: Member A `@nishtha1111`)
@@ -93,6 +94,6 @@ pytest -v
 
 ## Limits
 
-- **Private repo ruleset enforcement:** GitHub warns that the `Protect main` ruleset is not enforced on this private repository under the current account plan (GitHub Pro / Student Developer Pack or public visibility is required for enforcement).
+- **Public repository ruleset status and caveats:** Repository visibility is public and the `Protect main` ruleset (ID `29565290`) is active with PR + 1 approval, dismissed stale reviews, last-push approval, resolved review threads, merge commits only, restricted force pushes/deletions, and required check `CI / test (pull_request)`. Remaining caveats: `require_code_owner_review` is `false`, `strict_required_status_checks_policy` is `false`, the required check context versus actual test check-run name still needs GitHub UI confirmation, and the legacy branch-protection endpoint returned HTTP 401.
 - **Pending Week 0 / Week 1 items:** PR #1 merged `TEAM.md` and initial `data/` scripts (`select_universe.py`, `download_bhavcopy.py`, `process_bhavcopy.py`) plus `data/reference/*.csv` onto `main`, and PR #2 merged `CODEOWNERS`; PR #3 (`chore/week0-governance`) and Member A's unmerged branch (`member-a/research`) remain pending on `main`, and Week 1 corporate-action adjustments, Section 9 check logs, and Member A (`@nishtha1111`) validation sign-off remain pending.
 - **Component scope:** Week 1–4 functional test cases remain `Not run` until their respective feature PRs are opened.

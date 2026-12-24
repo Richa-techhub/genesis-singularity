@@ -57,7 +57,7 @@ Expected output: all baseline Week 0 structure, governance, `.gitignore`, `CODEO
 
 - **`No module named pytest`:** Install dependencies with `pip install -r requirements.txt`, or run the standard-library command `python -m unittest discover -s tests -v` from the repository root.
 - **Tests fail with missing file or path errors:** Confirm your terminal working directory is the repository root (`genesis-singularity/`) before running the test command.
-- **GitHub ruleset warning on private repository:** GitHub Rulesets on private repositories require GitHub Pro (included in the GitHub Student Developer Pack) to be strictly enforced.
+- **GitHub ruleset enforcement:** This repository is public, so the Protect main GitHub Ruleset is enforced (note: GitHub Rulesets on private repositories require GitHub Pro, included in the GitHub Student Developer Pack).
 
 ## Verification and Support
 
