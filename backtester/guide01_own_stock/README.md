@@ -1,9 +1,9 @@
-# Guide 01 Section 8 Personal Five-Day Replay (`backtester/guide01_own_stock/`)
+﻿# Guide 01 Section 8 Personal Five-Day Replay (`backtester/guide01_own_stock/`)
 
 Personal Week 1 Guide 01 (Section 8) five-day account replay on real audited NSE EQ data for **`TATAPOWER`**.
 
 - **Author:** Member B (`@Richa-techhub`)
-- **Designated Validator:** Member C (`@Vansu18`) — *Pending independent validation*
+- **Designated Validator:** Member C (`@Vansu18`) — *Completed independent validation (2026-12-26)*
 - **Ticker & ISIN:** `TATAPOWER` (`INE245A01021`, Large Cap in `data/reference/selected_universe.csv`)
 - **Data Source:** Raw NSE UDiFF CM Bhavcopy CSVs (`SctySrs=EQ`, unadjusted raw prices, zero splits/bonuses/corporate actions across `2021-12-15`–`2026-12-15`):
   - `data/raw/BhavCopy_NSE_CM_0_0_0_20261209_F_0000.csv`

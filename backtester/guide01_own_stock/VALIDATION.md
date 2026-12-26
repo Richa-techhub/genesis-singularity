@@ -49,3 +49,13 @@
 | G01-VAL-S8 | Own-stock raw NSE source check (`TATAPOWER_Section8_NSE_Source_Evidence.zip`) | `backtester/guide01_own_stock/` | **PASS** | All 5 raw `TATAPOWER` `EQ` rows (`2026-12-09` to `2026-12-15`) match `lab_prices.csv` exactly (`327.00/324.75`, `325.55/325.75`, `323.90/328.30`, `328.30/328.50`, `328.70/324.80`) |
 
 **Validator Sign-off:** Signed off by `@Vansu18` (Member C) on `2026-12-26` (Python `3.14.3`, Windows PowerShell; commits `dcf34f4` and `f367bce`).
+
+### Additional Section 8 Validation Checks (`@Vansu18`, `2026-12-26`)
+
+| Test ID | Check | Status | Validator Result / Notes |
+| --- | --- | --- | --- |
+| G01-VAL-S8-RUN | Independently run `backtester/guide01_own_stock/replay.py` and compare against `actual.txt` | **PASS** | Python `3.14.3` (Windows PowerShell); `Compare-Object` returned no differences (`EXACT MATCH`, final equity `2005.22`) |
+| G01-VAL-S8-MATH | Closed-form verification: `2000 + 5(328.70 - 327.00) - 0.001 * 5(327.00 + 328.70)` | **PASS** | Independently computed `2005.2215` (`₹2,005.22` rounded to 2 d.p.), matching Day 5 output |
+| G01-VAL-S8-CA | Split/bonus adjustment check for `TATAPOWER` (`2026-12-09` to `2026-12-15`) | **PASS** | Confirmed no split or bonus adjustment applies during the five exercise dates |
+
+**Updated Sign-off:** All Section 7 and Section 8 checks independently verified and signed off by `@Vansu18` (Member C) on `2026-12-26` (Python `3.14.3`, Windows PowerShell; no implementation changes made).
