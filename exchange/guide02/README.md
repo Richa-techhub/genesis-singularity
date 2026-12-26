@@ -1,4 +1,4 @@
-ï»¿# Order book (Guide 02)
+# Order book (Guide 02)
 
 - **Owner:** Vanshika Shah (@Vansu18, Member C)
 - **Validator:** Nishtha (@nishtha1111, Member A)
@@ -13,11 +13,11 @@
 
 Run from each folder with python ../../order_book.py (or python order_book.py for the main example) and compare against expected.txt:
 
-1. **Main example** (exchange/guide02/orders.txt) â€” 10-order trace matching worksheet.csv and expected.txt
-2. 	ests/cancel/ â€” cancel resting orders
-3. 	ests/empty/ â€” empty/unfilled book behavior
-4. 	ests/fifo/ â€” price-time (FIFO) priority matching
-5. 	ests/levels/ â€” multiple price levels
-6. 	ests/no_cross/ â€” resting orders that do not cross
-7. 	ests/sweep/ â€” aggressive order sweeping multiple levels
-8. 	ests/my_test/ â€” custom test case
+1. **Main example** (exchange/guide02/orders.txt) — 10-order trace matching worksheet.csv and expected.txt
+2. tests/cancel/ — cancel resting orders
+3. tests/empty/ — empty/unfilled book behavior
+4. tests/fifo/ — price-time (FIFO) priority matching
+5. tests/levels/ — multiple price levels
+6. tests/no_cross/ — resting orders that do not cross
+7. tests/sweep/ — aggressive order sweeping multiple levels
+8. tests/my_test/ — custom test case
