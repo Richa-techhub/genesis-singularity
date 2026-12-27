@@ -434,8 +434,13 @@ def load_raw_from_sqlite(sqlite_path: Path = SQLITE_FILE) -> pd.DataFrame:
     return df
 
 
-def export_contract1_csv(sqlite_path: Path = SQLITE_FILE, csv_path: Path = CSV_FILE) -> pd.DataFrame:
+def export_contract1_csv(
+    sqlite_path: Path | None = None,
+    csv_path: Path | None = None,
+) -> pd.DataFrame:
     """Export adjusted Contract 1 (7-column) prices.csv from SQLite."""
+    sqlite_path = SQLITE_FILE if sqlite_path is None else sqlite_path
+    csv_path = CSV_FILE if csv_path is None else csv_path
     if not sqlite_path.is_file():
         raise FileNotFoundError(f"SQLite price database not found: {sqlite_path}")
     csv_path.parent.mkdir(parents=True, exist_ok=True)
@@ -758,19 +763,28 @@ def _extract_non_eq_index(
 
 
 def build_pipeline(
-    raw_dir: Path = RAW_DIR,
-    universe_file: Path = UNIVERSE_FILE,
-    mapping_file: Path = MAPPING_FILE,
-    actions_file: Path = CORP_ACTIONS_FILE,
-    sessions_file: Path = SPECIAL_SESSIONS_FILE,
-    holidays_file: Path = HOLIDAYS_FILE,
-    sqlite_path: Path = SQLITE_FILE,
-    csv_path: Path = CSV_FILE,
-    sanity_log_path: Path = SANITY_LOG_FILE,
+    raw_dir: Path | None = None,
+    universe_file: Path | None = None,
+    mapping_file: Path | None = None,
+    actions_file: Path | None = None,
+    sessions_file: Path | None = None,
+    holidays_file: Path | None = None,
+    sqlite_path: Path | None = None,
+    csv_path: Path | None = None,
+    sanity_log_path: Path | None = None,
     incremental: bool = False,
     target_date: str | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Run full or incremental NSE Bhavcopy processing pipeline."""
+    raw_dir = RAW_DIR if raw_dir is None else raw_dir
+    universe_file = UNIVERSE_FILE if universe_file is None else universe_file
+    mapping_file = MAPPING_FILE if mapping_file is None else mapping_file
+    actions_file = CORP_ACTIONS_FILE if actions_file is None else actions_file
+    sessions_file = SPECIAL_SESSIONS_FILE if sessions_file is None else sessions_file
+    holidays_file = HOLIDAYS_FILE if holidays_file is None else holidays_file
+    sqlite_path = SQLITE_FILE if sqlite_path is None else sqlite_path
+    csv_path = CSV_FILE if csv_path is None else csv_path
+    sanity_log_path = SANITY_LOG_FILE if sanity_log_path is None else sanity_log_path
     csv_files = sorted(raw_dir.glob("*.csv"))
     if not csv_files:
         raise FileNotFoundError(f"No CSV files found in {raw_dir}")
