@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from contextlib import closing, redirect_stderr
+from contextlib import closing, redirect_stderr, redirect_stdout
 from datetime import date
+import importlib.util
 import io
 from pathlib import Path
 import sqlite3
@@ -20,6 +21,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import process_bhavcopy as pb  # noqa: E402
+import select_universe as su  # noqa: E402
 
 
 class TestDateAwareTickerMapping(unittest.TestCase):
@@ -93,6 +95,107 @@ class TestDateAwareTickerMapping(unittest.TestCase):
         self.assertEqual(list(nava["raw_ticker"]), ["NBVENTURES", "NAVA"])
         self.assertEqual(flags, [])
 
+    def test_load_ticker_mappings_rejects_empty_whitespace_and_nan_fields(self) -> None:
+        base_row = {
+            "old_ticker": "MOTHERSUMI",
+            "new_ticker": "MOTHERSON",
+            "effective_date": "2022-06-09",
+            "mapping_type": "Symbol change",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            mapping_csv = Path(tmp) / "ticker_mappings.csv"
+            for field in ("old_ticker", "new_ticker", "effective_date", "mapping_type"):
+                for bad_value, label in (("", "empty"), ("   ", "whitespace")):
+                    with self.subTest(field=field, kind=label):
+                        bad_row = dict(base_row)
+                        bad_row[field] = bad_value
+                        pd.DataFrame([bad_row]).to_csv(mapping_csv, index=False)
+                        with self.assertRaises(ValueError):
+                            pb.load_ticker_mappings(mapping_csv)
+
+                with self.subTest(field=field, kind="explicit_nan"):
+                    nan_df = pd.DataFrame([dict(base_row)])
+                    nan_df.loc[0, field] = float("nan")
+                    with mock.patch.object(pb.pd, "read_csv", return_value=nan_df):
+                        with self.assertRaises(ValueError):
+                            pb.load_ticker_mappings(mapping_csv)
+
+    def test_load_ticker_mappings_rejects_self_duplicate_chain_and_bad_dates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            mapping_csv = Path(tmp) / "ticker_mappings.csv"
+
+            # Self-mapping (including whitespace-padded identical ticker)
+            pd.DataFrame(
+                [
+                    {
+                        "old_ticker": " WIPRO ",
+                        "new_ticker": "WIPRO",
+                        "effective_date": "2022-06-09",
+                        "mapping_type": "Symbol change",
+                    }
+                ]
+            ).to_csv(mapping_csv, index=False)
+            with self.assertRaises(ValueError):
+                pb.load_ticker_mappings(mapping_csv)
+
+            # Duplicate old_ticker
+            pd.DataFrame(
+                [
+                    {
+                        "old_ticker": "MOTHERSUMI",
+                        "new_ticker": "MOTHERSON",
+                        "effective_date": "2022-06-09",
+                        "mapping_type": "Symbol change",
+                    },
+                    {
+                        "old_ticker": "MOTHERSUMI",
+                        "new_ticker": "ALTNAME",
+                        "effective_date": "2023-06-09",
+                        "mapping_type": "Symbol change",
+                    },
+                ]
+            ).to_csv(mapping_csv, index=False)
+            with self.assertRaises(ValueError):
+                pb.load_ticker_mappings(mapping_csv)
+
+            # Chained mappings (forward order, reverse order, and 2-cycle)
+            chain_cases = [
+                [("TICKA", "TICKB", "2022-06-09"), ("TICKB", "TICKC", "2023-06-09")],
+                [("TICKB", "TICKC", "2023-06-09"), ("TICKA", "TICKB", "2022-06-09")],
+                [("TICKA", "TICKB", "2022-06-09"), ("TICKB", "TICKA", "2023-06-09")],
+            ]
+            for rows in chain_cases:
+                with self.subTest(chain=rows):
+                    pd.DataFrame(
+                        [
+                            {
+                                "old_ticker": old_t,
+                                "new_ticker": new_t,
+                                "effective_date": eff_d,
+                                "mapping_type": "Symbol change",
+                            }
+                            for old_t, new_t, eff_d in rows
+                        ]
+                    ).to_csv(mapping_csv, index=False)
+                    with self.assertRaises(ValueError):
+                        pb.load_ticker_mappings(mapping_csv)
+
+            # Malformed effective_date formats rejected by strict _validate_iso_date()
+            for bad_date in ("not-a-date", "2022/06/09", "2022-6-9", "2022-13-01", "20220609"):
+                with self.subTest(effective_date=bad_date):
+                    pd.DataFrame(
+                        [
+                            {
+                                "old_ticker": "MOTHERSUMI",
+                                "new_ticker": "MOTHERSON",
+                                "effective_date": bad_date,
+                                "mapping_type": "Symbol change",
+                            }
+                        ]
+                    ).to_csv(mapping_csv, index=False)
+                    with self.assertRaises(ValueError):
+                        pb.load_ticker_mappings(mapping_csv)
+
 
 class TestCorporateActionAdjustments(unittest.TestCase):
     """Verify backward cumulative split/bonus adjustments and provisional rules."""
@@ -100,14 +203,20 @@ class TestCorporateActionAdjustments(unittest.TestCase):
     def test_reference_actions_counts_and_provisional_events(self) -> None:
         events = pb.load_corporate_actions()
         adjust_events = [e for e in events if e.policy_treatment == "adjust"]
+        in_window_adjust = [e for e in adjust_events if e.ex_date <= "2026-12-15"]
+        future_adjust = [e for e in adjust_events if e.ex_date > "2026-12-15"]
         provisional = [e for e in events if e.policy_treatment == "flag_unadjusted_provisional"]
         out_of_win = [e for e in events if e.policy_treatment == "out_of_window"]
 
-        self.assertEqual(len(adjust_events), 23)
-        self.assertEqual(sum(1 for e in adjust_events if e.action_type == "split"), 8)
-        self.assertEqual(sum(1 for e in adjust_events if e.action_type == "bonus"), 15)
+        self.assertEqual(len(in_window_adjust), 23)
+        self.assertEqual(sum(1 for e in in_window_adjust if e.action_type == "split"), 8)
+        self.assertEqual(sum(1 for e in in_window_adjust if e.action_type == "bonus"), 15)
+        self.assertEqual([(e.ticker, e.ex_date, e.action_type, e.factor) for e in future_adjust], [
+            ("BOSCHLTD", "2026-12-23", "bonus", 4.0),
+            ("BOSCHLTD", "2026-12-23", "split", 5.0),
+        ])
         self.assertEqual(len(provisional), 5)  # 4 demergers + NATCOPHARM rights
-        self.assertEqual(len(out_of_win), 3)   # DIXON 2021-03-18, BOSCHLTD 2026-12-23 x2
+        self.assertEqual([(e.ticker, e.ex_date) for e in out_of_win], [("DIXON", "2021-03-18")])
 
     def test_nestleind_double_event_worked_example(self) -> None:
         events = [e for e in pb.load_corporate_actions() if e.ticker == "NESTLEIND"]
@@ -523,6 +632,369 @@ class TestStorageSanityAndPipelineEndToEnd(unittest.TestCase):
             with closing(sqlite3.connect(sqlite_path)) as conn:
                 rows_after = conn.execute("SELECT * FROM daily_prices ORDER BY date, ticker").fetchall()
             self.assertEqual(rows_after, rows_before)
+
+    def test_incremental_ingest_activates_future_boschltd_events(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            raw_dir = root / "raw"
+            raw_dir.mkdir()
+            universe_csv = root / "selected_universe.csv"
+            mappings_csv = root / "ticker_mappings.csv"
+            sessions_csv = root / "special_trading_sessions.csv"
+            holidays_csv = root / "nse_trading_holidays.csv"
+            sqlite_inc = root / "inc" / "prices.sqlite"
+            csv_inc = root / "inc" / "prices.csv"
+            log_inc = root / "inc" / "sanity_flags.csv"
+            sqlite_full = root / "full" / "prices.sqlite"
+            csv_full = root / "full" / "prices.csv"
+            log_full = root / "full" / "sanity_flags.csv"
+
+            pd.DataFrame([{"company": "Bosch Ltd", "ticker": "BOSCHLTD", "avg_market_cap_crore": 1, "category": "Mid Cap"}]).to_csv(universe_csv, index=False)
+            pd.DataFrame(columns=["old_ticker", "new_ticker", "effective_date", "mapping_type"]).to_csv(mappings_csv, index=False)
+            pd.DataFrame(columns=["date", "reason", "official_circular"]).to_csv(sessions_csv, index=False)
+            pd.DataFrame(columns=["date", "day", "description", "holiday_type", "muhurat_session", "circular_ref", "source_url", "retrieval_date"]).to_csv(holidays_csv, index=False)
+
+            # Pre-ex-date Week 1 window (2026-12-14 and 2026-12-15): max_date < 2026-12-23.
+            pd.DataFrame(
+                [{"TradDt": "2026-12-14", "TckrSymb": "BOSCHLTD", "SctySrs": "EQ", "OpnPric": 35000.0, "HghPric": 35200.0, "LwPric": 34900.0, "ClsPric": 35100.0, "TtlTradgVol": 1000, "ISIN": "INE323A01026"}]
+            ).to_csv(raw_dir / "BhavCopy_NSE_CM_0_0_0_20261214_F_0000.csv", index=False)
+            pd.DataFrame(
+                [{"TradDt": "2026-12-15", "TckrSymb": "BOSCHLTD", "SctySrs": "EQ", "OpnPric": 35100.0, "HghPric": 35300.0, "LwPric": 35000.0, "ClsPric": 35200.0, "TtlTradgVol": 1200, "ISIN": "INE323A01026"}]
+            ).to_csv(raw_dir / "BhavCopy_NSE_CM_0_0_0_20261215_F_0000.csv", index=False)
+
+            pre_df, pre_log = pb.build_pipeline(
+                raw_dir=raw_dir,
+                universe_file=universe_csv,
+                mapping_file=mappings_csv,
+                actions_file=pb.CORP_ACTIONS_FILE,
+                sessions_file=sessions_csv,
+                holidays_file=holidays_csv,
+                sqlite_path=sqlite_inc,
+                csv_path=csv_inc,
+                sanity_log_path=log_inc,
+            )
+            self.assertEqual(list(pre_df["adj_factor"]), [1.0, 1.0])
+            self.assertEqual(list(pre_df["close"]), [35100.0, 35200.0])
+            self.assertEqual(list(pre_df["volume"]), [1000, 1200])
+            self.assertFalse(pre_log["check"].isin(["corporate_action_bonus", "corporate_action_split"]).any())
+
+            # Incremental ingestion reaches 2026-12-23 (3:1 bonus * 10->2 split = 20x combined).
+            pd.DataFrame(
+                [{"TradDt": "2026-12-23", "TckrSymb": "BOSCHLTD", "SctySrs": "EQ", "OpnPric": 1760.0, "HghPric": 1770.0, "LwPric": 1745.0, "ClsPric": 1755.0, "TtlTradgVol": 25000, "ISIN": "INE323A01026"}]
+            ).to_csv(raw_dir / "BhavCopy_NSE_CM_0_0_0_20261223_F_0000.csv", index=False)
+
+            inc_df, inc_log = pb.build_pipeline(
+                raw_dir=raw_dir,
+                universe_file=universe_csv,
+                mapping_file=mappings_csv,
+                actions_file=pb.CORP_ACTIONS_FILE,
+                sessions_file=sessions_csv,
+                holidays_file=holidays_csv,
+                sqlite_path=sqlite_inc,
+                csv_path=csv_inc,
+                sanity_log_path=log_inc,
+                incremental=True,
+            )
+            full_df, full_log = pb.build_pipeline(
+                raw_dir=raw_dir,
+                universe_file=universe_csv,
+                mapping_file=mappings_csv,
+                actions_file=pb.CORP_ACTIONS_FILE,
+                sessions_file=sessions_csv,
+                holidays_file=holidays_csv,
+                sqlite_path=sqlite_full,
+                csv_path=csv_full,
+                sanity_log_path=log_full,
+            )
+
+            self.assertEqual(list(inc_df["date"]), ["2026-12-14", "2026-12-15", "2026-12-23"])
+            self.assertEqual(list(inc_df["adj_factor"]), [20.0, 20.0, 1.0])
+            self.assertEqual(list(inc_df["close"]), [1755.0, 1760.0, 1755.0])
+            self.assertEqual(list(inc_df["volume"]), [20000, 24000, 25000])
+            self.assertEqual(list(inc_df["raw_close"]), [35100.0, 35200.0, 1755.0])
+            self.assertEqual(list(inc_df["raw_volume"]), [1000, 1200, 25000])
+
+            with closing(sqlite3.connect(sqlite_inc)) as conn:
+                db_rows = pd.read_sql_query("SELECT * FROM daily_prices ORDER BY date, ticker", conn)
+            self.assertEqual(list(db_rows["raw_close"]), [35100.0, 35200.0, 1755.0])
+            self.assertEqual(list(db_rows["raw_volume"]), [1000, 1200, 25000])
+            self.assertEqual(list(db_rows["adj_factor"]), [20.0, 20.0, 1.0])
+
+            bosch_flags = set(inc_log.loc[(inc_log["date"] == "2026-12-23") & (inc_log["ticker"] == "BOSCHLTD"), "check"])
+            self.assertIn("corporate_action_bonus", bosch_flags)
+            self.assertIn("corporate_action_split", bosch_flags)
+            self.assertTrue(inc_df.equals(full_df))
+            self.assertTrue(inc_log.equals(full_log))
+            self.assertEqual(csv_inc.read_bytes(), csv_full.read_bytes())
+
+    def test_export_only_missing_sqlite_exits_cleanly_without_traceback(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            missing_db = root / "processed" / "prices.sqlite"
+            csv_path = root / "processed" / "prices.csv"
+            csv_path.parent.mkdir(parents=True, exist_ok=True)
+            existing_bytes = b"date,ticker,open,high,low,close,volume\n"
+            csv_path.write_bytes(existing_bytes)
+
+            # Library caller contract: export_contract1_csv still raises FileNotFoundError.
+            with self.assertRaises(FileNotFoundError):
+                pb.export_contract1_csv(missing_db, csv_path)
+
+            stdout_buf = io.StringIO()
+            stderr_buf = io.StringIO()
+            with (
+                mock.patch.object(sys, "argv", ["process_bhavcopy.py", "--export-only"]),
+                mock.patch.multiple(pb, SQLITE_FILE=missing_db, CSV_FILE=csv_path),
+                redirect_stdout(stdout_buf),
+                redirect_stderr(stderr_buf),
+            ):
+                exit_code = pb.main()
+
+            self.assertEqual(exit_code, 1)
+            self.assertEqual(stdout_buf.getvalue(), "")
+            self.assertIn("ERROR:", stderr_buf.getvalue())
+            self.assertIn("SQLite price database not found", stderr_buf.getvalue())
+            self.assertNotIn("Traceback", stderr_buf.getvalue())
+            self.assertEqual(csv_path.read_bytes(), existing_bytes)
+
+    def test_invalid_date_cli_exits_cleanly_without_modifying_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            raw_dir = root / "raw"
+            raw_dir.mkdir()
+            universe_csv = root / "selected_universe.csv"
+            mappings_csv = root / "ticker_mappings.csv"
+            actions_csv = root / "corporate_actions.csv"
+            sessions_csv = root / "special_trading_sessions.csv"
+            holidays_csv = root / "nse_trading_holidays.csv"
+            sqlite_path = root / "processed" / "prices.sqlite"
+            csv_path = root / "processed" / "prices.csv"
+            log_path = root / "logs" / "sanity_flags.csv"
+
+            pd.DataFrame([{"company": "Wipro", "ticker": "WIPRO", "avg_market_cap_crore": 1, "category": "Large Cap"}]).to_csv(universe_csv, index=False)
+            pd.DataFrame(columns=["old_ticker", "new_ticker", "effective_date", "mapping_type"]).to_csv(mappings_csv, index=False)
+            pd.DataFrame(columns=["ticker", "ex_date", "record_date", "action_type", "subject", "old_fv", "new_fv", "bonus_a", "bonus_b", "factor", "policy_treatment", "source", "verified_date"]).to_csv(actions_csv, index=False)
+            pd.DataFrame(columns=["date", "reason", "official_circular"]).to_csv(sessions_csv, index=False)
+            pd.DataFrame(columns=["date", "day", "description", "holiday_type", "muhurat_session", "circular_ref", "source_url", "retrieval_date"]).to_csv(holidays_csv, index=False)
+
+            pd.DataFrame(
+                [{"TradDt": "2024-01-04", "TckrSymb": "WIPRO", "SctySrs": "EQ", "OpnPric": 450.0, "HghPric": 455.0, "LwPric": 448.0, "ClsPric": 452.0, "TtlTradgVol": 1000, "ISIN": "INE075A01022"}]
+            ).to_csv(raw_dir / "BhavCopy_NSE_CM_0_0_0_20240104_F_0000.csv", index=False)
+
+            pb.build_pipeline(
+                raw_dir=raw_dir,
+                universe_file=universe_csv,
+                mapping_file=mappings_csv,
+                actions_file=actions_csv,
+                sessions_file=sessions_csv,
+                holidays_file=holidays_csv,
+                sqlite_path=sqlite_path,
+                csv_path=csv_path,
+                sanity_log_path=log_path,
+            )
+            csv_before = csv_path.read_bytes()
+            log_before = log_path.read_bytes()
+            with closing(sqlite3.connect(sqlite_path)) as conn:
+                rows_before = conn.execute("SELECT * FROM daily_prices ORDER BY date, ticker").fetchall()
+
+            for bad_date in ("not-a-date", "2026-13-45", "20261215", ""):
+                stdout_buf = io.StringIO()
+                stderr_buf = io.StringIO()
+                with (
+                    mock.patch.object(sys, "argv", ["process_bhavcopy.py", "--date", bad_date]),
+                    mock.patch.multiple(
+                        pb,
+                        RAW_DIR=raw_dir,
+                        UNIVERSE_FILE=universe_csv,
+                        MAPPING_FILE=mappings_csv,
+                        CORP_ACTIONS_FILE=actions_csv,
+                        SPECIAL_SESSIONS_FILE=sessions_csv,
+                        HOLIDAYS_FILE=holidays_csv,
+                        SQLITE_FILE=sqlite_path,
+                        CSV_FILE=csv_path,
+                        SANITY_LOG_FILE=log_path,
+                    ),
+                    redirect_stdout(stdout_buf),
+                    redirect_stderr(stderr_buf),
+                ):
+                    exit_code = pb.main()
+
+                self.assertEqual(exit_code, 1)
+                self.assertEqual(stdout_buf.getvalue(), "")
+                self.assertEqual(
+                    stderr_buf.getvalue().strip(),
+                    f"ERROR: Invalid date '{bad_date}'; expected YYYY-MM-DD",
+                )
+                self.assertEqual(csv_path.read_bytes(), csv_before)
+                self.assertEqual(log_path.read_bytes(), log_before)
+                with closing(sqlite3.connect(sqlite_path)) as conn:
+                    rows_after = conn.execute("SELECT * FROM daily_prices ORDER BY date, ticker").fetchall()
+                self.assertEqual(rows_after, rows_before)
+
+
+class TestSelectUniverse(unittest.TestCase):
+    """Verify import safety, deterministic sorting, overwrite guard, and CLI flags for select_universe.py."""
+
+    def _write_synthetic_inputs(
+        self, root: Path, *, reverse_rows: bool = False
+    ) -> tuple[Path, Path]:
+        amfi_rows: list[dict[str, object]] = []
+        nifty_rows: list[dict[str, str]] = []
+        specs = [("Large Cap", 25, "LRG"), ("Mid Cap", 20, "MID"), ("Small Cap", 20, "SML")]
+        mcap = 500000.0
+        for category, count, prefix in specs:
+            for idx in range(count):
+                sym = f"{prefix}{idx:02d}"
+                amfi_rows.append(
+                    {
+                        "Company name": f"{category} Company {idx:02d}",
+                        "NSE Symbol": sym,
+                        "Average of All Exchanges (Rs. Cr.)": mcap,
+                        su.CATEGORY_COL: category,
+                    }
+                )
+                nifty_rows.append({"Symbol": sym})
+                mcap -= 100.0
+
+        amfi_df = pd.DataFrame(amfi_rows)
+        nifty_df = pd.DataFrame(nifty_rows)
+        if reverse_rows:
+            amfi_df = amfi_df.iloc[::-1].reset_index(drop=True)
+            nifty_df = nifty_df.iloc[::-1].reset_index(drop=True)
+
+        amfi_xlsx = root / ("amfi_rev.xlsx" if reverse_rows else "amfi.xlsx")
+        nifty_csv = root / ("nifty_rev.csv" if reverse_rows else "nifty.csv")
+        amfi_df.to_excel(amfi_xlsx, index=False, startrow=1)
+        nifty_df.to_csv(nifty_csv, index=False)
+        return amfi_xlsx, nifty_csv
+
+    def test_import_select_universe_does_not_execute_generator(self) -> None:
+        script_path = SCRIPTS_DIR / "select_universe.py"
+        spec = importlib.util.spec_from_file_location("_select_universe_import_check", script_path)
+        self.assertIsNotNone(spec)
+        self.assertIsNotNone(spec.loader)
+        mod = importlib.util.module_from_spec(spec)
+        with (
+            mock.patch.object(pd, "read_excel", side_effect=AssertionError("read_excel called on import")),
+            mock.patch.object(pd, "read_csv", side_effect=AssertionError("read_csv called on import")),
+            mock.patch.object(pd.DataFrame, "to_csv", side_effect=AssertionError("to_csv called on import")),
+        ):
+            spec.loader.exec_module(mod)
+        self.assertTrue(callable(mod.select_universe))
+        self.assertTrue(callable(mod.main))
+
+    def test_synthetic_inputs_produce_expected_columns_and_category_counts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            amfi_xlsx, nifty_csv = self._write_synthetic_inputs(root)
+            out_csv = root / "selected_universe.csv"
+
+            universe = su.select_universe(
+                amfi_file=amfi_xlsx,
+                nifty_file=nifty_csv,
+                output_file=out_csv,
+            )
+            self.assertEqual(
+                list(universe.columns),
+                ["company", "ticker", "avg_market_cap_crore", "category"],
+            )
+            self.assertEqual(len(universe), 50)
+            self.assertEqual(
+                universe["category"].value_counts().to_dict(),
+                {"Large Cap": 20, "Mid Cap": 15, "Small Cap": 15},
+            )
+            written = pd.read_csv(out_csv)
+            self.assertEqual(list(written.columns), ["company", "ticker", "avg_market_cap_crore", "category"])
+            self.assertEqual(len(written), 50)
+
+    def test_overwrite_refusal_force_and_alternate_output_path(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            amfi_xlsx, nifty_csv = self._write_synthetic_inputs(root)
+            out_csv = root / "selected_universe.csv"
+            sentinel = b"preserve-existing-universe-bytes\n"
+            out_csv.write_bytes(sentinel)
+
+            # Library call refuses overwrite when force=False and preserves file byte-for-byte.
+            with self.assertRaises(FileExistsError):
+                su.select_universe(
+                    amfi_file=amfi_xlsx,
+                    nifty_file=nifty_csv,
+                    output_file=out_csv,
+                    force=False,
+                )
+            self.assertEqual(out_csv.read_bytes(), sentinel)
+
+            # CLI refuses overwrite without --force, writes error to stderr, returns non-zero.
+            stdout_buf = io.StringIO()
+            stderr_buf = io.StringIO()
+            with redirect_stdout(stdout_buf), redirect_stderr(stderr_buf):
+                rc_refused = su.main(
+                    ["--amfi", str(amfi_xlsx), "--nifty", str(nifty_csv), "--output", str(out_csv)]
+                )
+            self.assertNotEqual(rc_refused, 0)
+            self.assertIn("ERROR:", stderr_buf.getvalue())
+            self.assertEqual(out_csv.read_bytes(), sentinel)
+
+            # Explicit force=True replaces output.
+            su.select_universe(
+                amfi_file=amfi_xlsx,
+                nifty_file=nifty_csv,
+                output_file=out_csv,
+                force=True,
+            )
+            self.assertNotEqual(out_csv.read_bytes(), sentinel)
+            self.assertEqual(len(pd.read_csv(out_csv)), 50)
+
+            # CLI --force also overwrites cleanly.
+            out_csv.write_bytes(sentinel)
+            stdout_buf2 = io.StringIO()
+            stderr_buf2 = io.StringIO()
+            with redirect_stdout(stdout_buf2), redirect_stderr(stderr_buf2):
+                rc_forced = su.main(
+                    [
+                        "--amfi",
+                        str(amfi_xlsx),
+                        "--nifty",
+                        str(nifty_csv),
+                        "--output",
+                        str(out_csv),
+                        "--force",
+                    ]
+                )
+            self.assertEqual(rc_forced, 0)
+            self.assertEqual(stderr_buf2.getvalue(), "")
+            self.assertEqual(len(pd.read_csv(out_csv)), 50)
+
+            # --output writes to alternate path without touching default OUTPUT_FILE.
+            default_csv = root / "default_selected_universe.csv"
+            default_csv.write_bytes(sentinel)
+            alt_csv = root / "subdir" / "alt_universe.csv"
+            with (
+                mock.patch.object(su, "OUTPUT_FILE", default_csv),
+                redirect_stdout(io.StringIO()),
+                redirect_stderr(io.StringIO()),
+            ):
+                rc_alt = su.main(
+                    ["--amfi", str(amfi_xlsx), "--nifty", str(nifty_csv), "--output", str(alt_csv)]
+                )
+            self.assertEqual(rc_alt, 0)
+            self.assertEqual(default_csv.read_bytes(), sentinel)
+            self.assertEqual(len(pd.read_csv(alt_csv)), 50)
+
+    def test_reversed_input_order_produces_identical_selection(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            amfi_fwd, nifty_fwd = self._write_synthetic_inputs(root, reverse_rows=False)
+            amfi_rev, nifty_rev = self._write_synthetic_inputs(root, reverse_rows=True)
+            out_fwd = root / "forward.csv"
+            out_rev = root / "reversed.csv"
+
+            df_fwd = su.select_universe(amfi_file=amfi_fwd, nifty_file=nifty_fwd, output_file=out_fwd)
+            df_rev = su.select_universe(amfi_file=amfi_rev, nifty_file=nifty_rev, output_file=out_rev)
+
+            self.assertTrue(df_fwd.equals(df_rev))
+            self.assertEqual(out_rev.read_bytes(), out_fwd.read_bytes())
 
 
 if __name__ == "__main__":

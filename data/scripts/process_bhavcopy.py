@@ -7,6 +7,7 @@ from contextlib import closing
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
+import re
 import sqlite3
 import sys
 
@@ -892,25 +893,80 @@ _BHAVCOPY_SPECS = (
 def load_ticker_mappings(mapping_file: Path = MAPPING_FILE) -> list[TickerMappingRule]:
     """Load and validate effective-date ticker rename rules."""
     df = pd.read_csv(mapping_file)
-    required = {"old_ticker", "new_ticker", "effective_date", "mapping_type"}
-    missing = required - set(df.columns)
+    required_fields = ("old_ticker", "new_ticker", "effective_date", "mapping_type")
+    missing = set(required_fields) - set(df.columns)
     if missing:
         raise ValueError(f"Missing columns in {mapping_file}: {sorted(missing)}")
 
     rules: list[TickerMappingRule] = []
-    for _, row in df.iterrows():
-        old_t = str(row["old_ticker"]).strip()
-        new_t = str(row["new_ticker"]).strip()
-        eff_str = str(row["effective_date"]).strip()
-        date.fromisoformat(eff_str)
+    seen_old_tickers: set[str] = set()
+
+    for idx, row in df.iterrows():
+        row_num = idx + 2
+        cleaned: dict[str, str] = {}
+        for field in required_fields:
+            raw_val = row[field]
+            if pd.isna(raw_val):
+                raise ValueError(
+                    f"Invalid ticker mapping row {row_num} in {mapping_file}: "
+                    f"required field '{field}' is missing/NaN"
+                )
+            val_str = str(raw_val).strip()
+            if not val_str:
+                raise ValueError(
+                    f"Invalid ticker mapping row {row_num} in {mapping_file}: "
+                    f"required field '{field}' is empty"
+                )
+            cleaned[field] = val_str
+
+        old_t = cleaned["old_ticker"]
+        new_t = cleaned["new_ticker"]
+        m_type = cleaned["mapping_type"]
+
+        try:
+            eff_str = _validate_iso_date(cleaned["effective_date"])
+        except ValueError as exc:
+            raise ValueError(
+                f"Invalid effective_date for ticker mapping '{old_t} -> {new_t}' "
+                f"(row {row_num} in {mapping_file}): {exc}"
+            ) from exc
+
+        if old_t == new_t:
+            raise ValueError(
+                f"Self-mapping is not allowed for '{old_t} -> {new_t}' "
+                f"(row {row_num} in {mapping_file})"
+            )
+
+        if old_t in seen_old_tickers:
+            raise ValueError(
+                f"Duplicate old_ticker '{old_t}' in {mapping_file} "
+                f"(row {row_num}: '{old_t} -> {new_t}')"
+            )
+        seen_old_tickers.add(old_t)
+
         rules.append(
             TickerMappingRule(
                 old_ticker=old_t,
                 new_ticker=new_t,
                 effective_date=eff_str,
-                mapping_type=str(row["mapping_type"]).strip(),
+                mapping_type=m_type,
             )
         )
+
+    old_tickers = {r.old_ticker for r in rules}
+    new_tickers = {r.new_ticker for r in rules}
+    chained = sorted(old_tickers & new_tickers)
+    if chained:
+        involved = ", ".join(
+            f"{r.old_ticker} -> {r.new_ticker}"
+            for r in rules
+            if r.old_ticker in chained or r.new_ticker in chained
+        )
+        raise ValueError(
+            f"Chained ticker mappings are not allowed in {mapping_file}: "
+            f"{chained} appears as both old_ticker and new_ticker ({involved})"
+        )
+
     rules.sort(key=lambda r: (r.effective_date, r.old_ticker))
     return rules
 
@@ -1005,20 +1061,29 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def _validate_iso_date(date_str: str) -> str:
+    """Validate strict YYYY-MM-DD calendar date format."""
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_str):
+        raise ValueError(f"Invalid date '{date_str}'; expected YYYY-MM-DD")
+    try:
+        date.fromisoformat(date_str)
+    except ValueError as exc:
+        raise ValueError(f"Invalid date '{date_str}'; expected YYYY-MM-DD") from exc
+    return date_str
+
+
 def main() -> int:
     """CLI entrypoint."""
     args = parse_args()
-    if args.export_only:
-        contract_df = export_contract1_csv()
-        print(f"Exported {len(contract_df)} rows to {CSV_FILE} from {SQLITE_FILE}")
-        return 0
-
-    if args.date:
-        date.fromisoformat(args.date)
-
     try:
+        if args.date is not None:
+            _validate_iso_date(args.date)
+        if args.export_only:
+            contract_df = export_contract1_csv()
+            print(f"Exported {len(contract_df)} rows to {CSV_FILE} from {SQLITE_FILE}")
+            return 0
         adjusted_df, log_df = build_pipeline(incremental=args.incremental, target_date=args.date)
-    except FileNotFoundError as exc:
+    except (FileNotFoundError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 

@@ -8,9 +8,9 @@ Downloads, cleans, maps renamed tickers, adjusts for corporate splits and bonuse
 - **Scope:** Adjusts backward (`date < ex_date`) only for the `23` verified in-window splits (`8`) and bonuses (`15`). Raw unadjusted OHLCV values are preserved alongside adjusted prices inside SQLite (`daily_prices`).
 - **Explicit limitations:**
   - **Dividends are not adjusted (price-return series only):** NSE Bhavcopy prices are raw, and `process_bhavcopy.py` adjusts exclusively for splits and bonuses. `prices.sqlite` and Contract 1 `prices.csv` represent **price returns, not total returns**.
-  - **Provisional Member A (`@nishtha1111`) decisions pending:** Four demergers, one rights issue (`NATCOPHARM`), and `268` non-`EQ` (e.g., `BE`-series) date gaps are provisionally left unadjusted/excluded and flagged in `data/logs/sanity_flags.csv` awaiting `@nishtha1111` confirmation.
+  - **Confirmed Week 1 policies (`@nishtha1111`, `2026-12-27`):** Four demergers, one rights issue (`NATCOPHARM`), and `268` non-`EQ` (e.g., `BE`-series) date gaps are provisionally left unadjusted (`factor = 1.0`) or excluded under strict `EQ`-only filtering and flagged in `data/logs/sanity_flags.csv` as confirmed Week 1 policy (see Section 10 for limitations and backtesting impact).
   - **June 2026 universe selection look-ahead & survivorship limitation:** Because constituents were sampled from the June 2026 NIFTY 500 snapshot (`ind_nifty500list.csv`) and June 2026 AMFI market-capitalization classifications (`AverageMarketCapitalization30Jun2026.xlsx`) and applied backward across `2021-12-15`–`2026-12-15`, the `50`-stock universe carries retrospective selection look-ahead and over-represents surviving companies over the five-year window.
-  - **Builder verification vs. independent validation:** Pipeline outputs, `11/11` local unit tests, and an isolated clean-clone rebuild (**PASS**, using locally supplied raw NSE CSVs and external AMFI/NIFTY inputs without live HTTP downloading) are builder-verified (`@Richa-techhub`). Independent validation sign-off by Member A (`@nishtha1111`) remains **Not run** (`Pending`).
+  - **Builder verification vs. independent validation:** Pipeline outputs, `20/20` data unit and regression tests (`27/27` total repository tests including `7` governance tests), and the historical `2026-12-27` isolated clean-clone rebuild (**PASS** on the then-`11`-test suite using locally supplied raw NSE CSVs and external AMFI/NIFTY inputs without live HTTP downloading) are builder-verified (`@Richa-techhub`). Independent validation sign-off on the latest Gate 1–3 fixes by Member A (`@nishtha1111`) remains **Not run** (`Pending`).
   - **Gitignored large/external data:** Raw Bhavcopies (`data/raw/`), generated `data/processed/` outputs, logs (`data/logs/`), and external AMFI/NIFTY universe-selection inputs are excluded by [`.gitignore`](../.gitignore).
 
 ## 2. Ownership
@@ -43,14 +43,14 @@ Install and prepare inputs in this order from the repository root:
 ## 4. Repository Data Layout
 
 - [`./scripts/`](./scripts):
-  - [`select_universe.py`](./scripts/select_universe.py): Reproducible stratified 50-stock universe sampler (`random_state=42`).
+  - [`select_universe.py`](./scripts/select_universe.py): Import-safe, deterministic stratified 50-stock universe sampler (`NSE Symbol` mergesort before `random_state=42`, default overwrite protection, `--output`, `--force`).
   - [`download_bhavcopy.py`](./scripts/download_bhavcopy.py): Sequential NSE archive downloader (`1.2` s default delay, retry/resume support, logs to `data/logs/download_log.csv`).
   - [`process_bhavcopy.py`](./scripts/process_bhavcopy.py): Schema normalizer, date-aware ticker mapper, split/bonus adjuster, Section 9 validator, SQLite store, and Contract 1 CSV exporter.
 - [`./reference/`](./reference):
   - [`selected_universe.csv`](./reference/selected_universe.csv): Active `50`-ticker universe (`20` Large Cap, `15` Mid Cap, `15` Small Cap).
   - [`original_selected_universe.csv`](./reference/original_selected_universe.csv): Initial unedited `random_state=42` output before the five commit `d1b8e53` substitutions.
   - [`ticker_mappings.csv`](./reference/ticker_mappings.csv): `4` effective-date historical symbol-rename rules.
-  - [`corporate_actions.csv`](./reference/corporate_actions.csv): `31` NSE Corporate Actions API records (`23` `adjust`, `5` `flag_unadjusted_provisional`, `3` `out_of_window`).
+  - [`corporate_actions.csv`](./reference/corporate_actions.csv): `31` NSE Corporate Actions API records (`23` active in-window `adjust` + `2` future-scheduled `BOSCHLTD` `2026-12-23` `adjust` = `25` `adjust`, `5` `flag_unadjusted_provisional`, `1` pre-window `out_of_window`).
   - [`nse_trading_holidays.csv`](./reference/nse_trading_holidays.csv): `89` official Mon–Fri NSE CM trading-holiday entries (`2021`–`2026`).
   - [`special_trading_sessions.csv`](./reference/special_trading_sessions.csv): `7` official weekend live sessions (`2023-11-12` to `2026-11-08`).
 - `data/raw/` *(gitignored)*: Unmodified daily NSE Bhavcopy CSVs (`cmDDMMMYYYYbhav.csv` pre-`2024-07-08` and UDiFF `BhavCopy_NSE_CM_0_0_0_YYYYMMDD_F_0000.csv` from `2024-07-08` onward).
@@ -61,7 +61,7 @@ Install and prepare inputs in this order from the repository root:
 
 Run all commands from the **repository root**:
 
-1. **Run the automated unit & regression test suite (`11` tests, no network needed):**
+1. **Run the automated unit & regression test suite (`20` data tests, `27` total repo tests, no network needed):**
 
    ```bash
    python -m unittest discover -s tests -v
@@ -69,9 +69,9 @@ Run all commands from the **repository root**:
 
    *(Or `python -m unittest tests.test_data_pipeline -v`, or `pytest -v` when `pytest` is installed.)*
 
-   Expected test results (`11` tests in `tests/test_data_pipeline.py`; `18` total repository tests when `discover -s tests` also includes `7` tests in `tests/test_week0_governance.py`):
-   - **Without `data/raw/` boundary CSVs (pre-data fresh clone):** `10` data tests passed, `1` skipped (`17` passed, `1` skipped across the full repo suite), `0` failed (`test_real_boundary_bhavcopies_when_present` calls `skipTest` when `cm08JUN2022bhav.csv`, `cm09JUN2022bhav.csv`, `cm28JUL2022bhav.csv`, and `cm29JUL2022bhav.csv` are absent).
-   - **With `data/raw/` boundary CSVs present (post-data clone or working repo):** all `11` data tests passed (`18/18` across the full repo suite), `0` skipped, `0` failed (`test_real_boundary_bhavcopies_when_present` executes against the real raw NSE boundary CSVs).
+   Expected test results (`20` tests in `tests/test_data_pipeline.py`; `27` total repository tests when `discover -s tests` also includes `7` tests in `tests/test_week0_governance.py`):
+   - **Without `data/raw/` boundary CSVs (pre-data fresh clone):** `19` data tests pass, `1` skips (`26` pass, `1` skips across the full repo suite), `0` failed (`test_real_boundary_bhavcopies_when_present` calls `skipTest` when `cm08JUN2022bhav.csv`, `cm09JUN2022bhav.csv`, `cm28JUL2022bhav.csv`, and `cm29JUL2022bhav.csv` are absent).
+   - **With `data/raw/` boundary CSVs present (post-data clone or working repo):** all `20/20` data tests pass (`27/27` across the full repo suite), `0` skipped, `0` failed (`test_real_boundary_bhavcopies_when_present` executes against the real raw NSE boundary CSVs).
 
 2. **Download raw NSE Bhavcopies sequentially (writes unmodified files to `data/raw/`):**
 
@@ -111,7 +111,7 @@ Run all commands from the **repository root**:
    python data/scripts/process_bhavcopy.py --export-only
    ```
 
-   *(Do **not** re-run `python data/scripts/select_universe.py` unless intentionally regenerating `selected_universe.csv`, as it overwrites the five commit `d1b8e53` ticker substitutions.)*
+   *(By default `select_universe.py` refuses to overwrite an existing output file and exits non-zero unless `--force` is passed. Do **not** pass `--force` against `data/reference/selected_universe.csv` unless intentionally regenerating it, as that overwrites the five commit `d1b8e53` ticker substitutions; use `--output <path>` to write test runs elsewhere.)*
 
 ### Clean-Clone Rebuild Procedure & Verification *(Status: **PASS** — builder isolated rebuild verified `2026-12-27`; live NSE HTTP download not tested; `@nishtha1111` review pending)*
 
@@ -129,13 +129,13 @@ To reproduce on a clean clone:
 
 1. Clone the repository, switch to the target branch, and work from the repository root (`genesis-singularity/`). Confirm tracked files in `data/reference/` (`selected_universe.csv`, `ticker_mappings.csv`, `corporate_actions.csv`, `nse_trading_holidays.csv`, `special_trading_sessions.csv`) exist.
 2. Create a clean virtual environment and install dependencies from [`../requirements.txt`](../requirements.txt) (`pip install -r requirements.txt`).
-3. Run offline tests before supplying raw data: `python -m unittest tests.test_data_pipeline -v` (`10` passed, `1` skipped while raw boundary CSVs are absent).
+3. Run offline tests before supplying raw data: `python -m unittest tests.test_data_pipeline -v` (`19` pass, `1` skips while raw boundary CSVs are absent; `26` pass, `1` skips via `discover -s tests`).
 4. Do **not** run `select_universe.py`; normal rebuilding uses tracked `selected_universe.csv` directly without needing AMFI/NIFTY external files.
 5. Supply `data/raw/` either by copying verified raw NSE Bhavcopy CSVs or by downloading live via `nsearchives.nseindia.com`:
    `python data/scripts/download_bhavcopy.py --start-date 2021-12-15 --end-date 2026-12-15 --special-dates-file data/reference/special_trading_sessions.csv`
 6. Process raw CSVs into SQLite, Contract 1 CSV, and Section 9 log:
    `python data/scripts/process_bhavcopy.py`
-7. Re-run `python -m unittest tests.test_data_pipeline -v` once boundary CSVs exist in `data/raw/` (`11` passed, `0` skipped) and verify `Valid EQ rows: 61334 | Unique tickers: 50 | Dates: 1241` and `392` sanity flags.
+7. Re-run `python -m unittest tests.test_data_pipeline -v` once boundary CSVs exist in `data/raw/` (`20/20` pass, `0` skipped; `27/27` via `discover -s tests`) and verify `Valid EQ rows: 61334 | Unique tickers: 50 | Dates: 1241` and `392` sanity flags.
 
 ## 6. Expected Output and Contract 1 Schema
 
@@ -158,9 +158,16 @@ To reproduce on a clean clone:
 
 ## 7. Universe Selection and Five Ticker Substitutions
 
-[`select_universe.py`](./scripts/select_universe.py) merges AMFI average market-capitalization data (`AverageMarketCapitalization30Jun2026.xlsx`) with NIFTY 500 constituents (`ind_nifty500list.csv`) and samples with `random_state=42` across three tiers:
+[`select_universe.py`](./scripts/select_universe.py) merges AMFI average market-capitalization data (`AverageMarketCapitalization30Jun2026.xlsx`) with NIFTY 500 constituents (`ind_nifty500list.csv`), deterministically sorts each category by `NSE Symbol` (`kind="mergesort"`), and samples with `random_state=42` across three tiers:
 
 - `20` Large Cap + `15` Mid Cap + `15` Small Cap = **`50` stocks**.
+
+To guard the curated `selected_universe.csv` reference table, `select_universe()` refuses to overwrite an existing output file by default (`force=False`, exiting non-zero in CLI mode). Use `--output <path>` to write elsewhere or `--force` / `force=True` (with optional `--amfi` / `--nifty` paths) when intentionally replacing an existing file:
+
+```bash
+python data/scripts/select_universe.py --output data/logs/test_universe.csv
+python data/scripts/select_universe.py --output data/logs/test_universe.csv --force
+```
 
 In commit `d1b8e53`, five sampled tickers from [`original_selected_universe.csv`](./reference/original_selected_universe.csv) were substituted in [`selected_universe.csv`](./reference/selected_universe.csv). Scanning all `1,241` raw Bhavcopy CSVs (`2021-12-15` to `2026-12-15`) establishes the following exact factual `EQ` coverage:
 
@@ -191,13 +198,20 @@ In commit `d1b8e53`, five sampled tickers from [`original_selected_universe.csv`
 
 Adding `MOTHERSUMI → MOTHERSON` and `NBVENTURES → NAVA` restored `276` historical `EQ` rows (`1,815` total mapped rows across the `4` renames), bringing total processed rows from `61,058` to `61,334`.
 
+`load_ticker_mappings()` validates [`ticker_mappings.csv`](./reference/ticker_mappings.csv) on load and enforces the **Week 1 single-hop rename policy**:
+- Rejects missing/NaN values (`pd.isna()` checked before string conversion) and empty/whitespace-only strings in all four required fields (`old_ticker`, `new_ticker`, `effective_date`, `mapping_type`).
+- Validates strict `YYYY-MM-DD` `effective_date` format via `_validate_iso_date()`.
+- Rejects self-mappings (`old_ticker == new_ticker`), duplicate `old_ticker` rules, and any chained mapping where an `old_ticker` also appears as a `new_ticker` (multi-hop rename resolution is intentionally disallowed in Week 1).
+- Preserves deterministic rule sorting by `(effective_date, old_ticker)`.
+
 ## 9. Split and Bonus Adjustment Methodology (`NESTLEIND` Worked Example)
 
 [`corporate_actions.csv`](./reference/corporate_actions.csv) stores `31` NSE Corporate Actions API records (`verified_date = 2026-12-23`):
-- **`23` `adjust` events** across `18` tickers: `8` face-value splits (`old_fv / new_fv`) + `15` bonus issues (`(bonus_a + bonus_b) / bonus_b`).
-- **`5` `flag_unadjusted_provisional` events:** `4` demergers + `1` rights issue.
-- **`3` `out_of_window` events:** `DIXON` (`2021-03-18` `10→2` split, before `2021-12-15`) and `BOSCHLTD` (`2026-12-23` `3:1` bonus and `2026-12-23` `10→2` split, after `2026-12-15`).
-  - **Incremental-update caveat for `BOSCHLTD`:** `apply_corporate_action_adjustments()` skips rows with `policy_treatment == "out_of_window"` unconditionally. Because both `BOSCHLTD` `2026-12-23` actions fall after the Week 1 window (`2026-12-15`), they have no effect now; however, if future `--incremental` or `--date` updates ingest data on or after `2026-12-23`, those two `BOSCHLTD` rows in `corporate_actions.csv` will **not** be applied automatically and must be reviewed and changed from `out_of_window` to `adjust` by `@Richa-techhub` / `@nishtha1111`.
+- **`23` active in-window `adjust` events** (`ex_date` within `2021-12-15`–`2026-12-15`) across `18` tickers: `8` face-value splits (`old_fv / new_fv`) + `15` bonus issues (`(bonus_a + bonus_b) / bonus_b`).
+- **`2` scheduled future `adjust` events (`BOSCHLTD`, `ex_date = 2026-12-23`):** `3:1` bonus (`factor = 4.0`) and `₹10 → ₹2` split (`factor = 5.0`), tagged `policy_treatment = "adjust"`.
+  - **Automatic incremental activation:** `apply_corporate_action_adjustments()` skips any `adjust` row while `ev.ex_date > max_date`, keeping the Week 1 window (`max_date = 2026-12-15`) untouched (`adj_factor = 1.0`). When future `--incremental` or `--date` runs ingest `2026-12-23` or later (`max_date >= 2026-12-23`), both `BOSCHLTD` events activate automatically (`20.0x` combined factor on all rows with `date < 2026-12-23`), without requiring manual edits to `corporate_actions.csv`.
+- **`5` `flag_unadjusted_provisional` events:** `4` demergers + `1` rights issue (`NATCOPHARM`).
+- **`1` pre-window `out_of_window` event:** `DIXON` (`2021-03-18` `10→2` split, prior to `2021-12-15`), skipped unconditionally.
 
 For every event matching `policy_treatment == "adjust"`, if `date < ex_date`, its factor multiplies into cumulative `adj_factor`. Adjusted OHLC equals `round(raw_price / adj_factor, 4)` and adjusted volume equals `round(raw_volume * adj_factor)`. All `23` cumulative factors match independent computation with `0.0` maximum discrepancy.
 
@@ -212,13 +226,14 @@ For every event matching `policy_treatment == "adjust"`, if `date < ex_date`, it
 | `2025-08-07` | `2,234.60` | `2.0` | `1,117.30` | `507,115` | `1,014,230` | *(pre-bonus baseline)* |
 | `2025-08-08` | `1,096.50` | `1.0` | `1,096.50` | `1,242,852` | `1,242,852` | `-1.86%` *(vs `-50.93%` raw)* |
 
-## 10. Dividend Exclusion and Provisional Policies (Pending `@nishtha1111`)
+## 10. Dividend Exclusion and Confirmed Week 1 Policies
 
-- **Dividends (excluded — price-return series only):** Cash dividends (ordinary and special) are **not** adjusted in `adj_factor`, `prices.sqlite`, or Contract 1 `prices.csv`. Raw NSE Bhavcopies report unadjusted prices and `process_bhavcopy.py` adjusts solely for splits and bonuses, so this dataset represents **price returns rather than total returns** (ex-dividend drops remain unadjusted). Any second-source comparison must use split/bonus-adjusted OHLC (`auto_adjust=False` / Yahoo `indicators.quote[0]`), never dividend-adjusted `Adj Close`.
-- **Provisional policies left unadjusted (`adj_factor = 1.0`) or excluded pending Member A (`@nishtha1111`) decision:**
-  - **Four demergers (`provisional_unadjusted_demerger`):** `MOTHERSON` (`2022-01-14`), `SCI` (`2023-03-31`), `RELIANCE` (`2023-07-20`), `VEDL` (`2026-04-30`). Left unadjusted, overnight spin-off price drops stay in `prices.csv` and trigger `move_beyond_20pct` flags on `MOTHERSON 2022-01-14`, `SCI 2023-04-19`, and `VEDL 2026-04-30`. **Pending `@nishtha1111` decision:** confirm keeping demergers unadjusted per Section 10 policy or specify sourced valuation ratios.
-  - **One rights issue (`provisional_unadjusted_rights`):** `NATCOPHARM` (`2026-10-01`, `Rights 2:21 @ Premium Rs 748/-`). **Pending `@nishtha1111` decision:** confirm unadjusted treatment vs. theoretical ex-rights factor.
-  - **Non-`EQ` series gap exclusion (`missing_eq_non_eq_series_provisional`):** `268` `(date, ticker)` rows present in raw Bhavcopies under non-`EQ` series (such as `BE`, including `62` `TATAINVEST` sessions) are omitted under `series_filter="EQ"` with zero forward-fill. **Pending `@nishtha1111` decision:** confirm strict `EQ`-only filtering vs. selective non-`EQ` inclusion.
+- **Dividends (excluded — price-return series only, confirmed `@nishtha1111`, `2026-12-27`):** Cash dividends (ordinary and special) are **not** adjusted in `adj_factor`, `prices.sqlite`, or Contract 1 `prices.csv`. Raw NSE Bhavcopies report unadjusted prices and `process_bhavcopy.py` adjusts solely for splits and bonuses, so this dataset represents **price returns rather than total returns** (ex-dividend drops remain unadjusted). Any second-source comparison must use split/bonus-adjusted OHLC (`auto_adjust=False` / Yahoo `indicators.quote[0]`), never dividend-adjusted `Adj Close`.
+- **Confirmed Week 1 policies for unadjusted corporate actions (`adj_factor = 1.0`) and `EQ`-only filtering (`@nishtha1111`, `2026-12-27`):**
+  - **Four demergers (`provisional_unadjusted_demerger`):** `MOTHERSON` (`2022-01-14`), `SCI` (`2023-03-31`), `RELIANCE` (`2023-07-20`), `VEDL` (`2026-04-30`). Confirmed as provisionally unadjusted (`adj_factor = 1.0`) for Week 1 because the Week 1 specification covers split and bonus adjustments (`Git and Data Guide`), and no sourced spin-off valuation/allocation ratios are applied to parent equity series.
+  - **One rights issue (`provisional_unadjusted_rights`):** `NATCOPHARM` (`2026-10-01`, `Rights 2:21 @ Premium Rs 748/-`). Confirmed as provisionally unadjusted (`adj_factor = 1.0`) for Week 1 because a rights issue requires an additional shareholder cash subscription rather than a free split/bonus share distribution, and no theoretical ex-rights factor is applied.
+  - **Backtesting & return-series effect of provisional `factor = 1.0`:** Keeping demergers and rights at `adj_factor = 1.0` leaves ex-date price drops directly inside the adjusted price and return series (causing `move_beyond_20pct` flags on `MOTHERSON 2022-01-14`, `SCI 2023-04-19`, and `VEDL 2026-04-30`, and the `~1.083424x` `RELIANCE` divergence vs. Yahoo Finance). Downstream consumers (`backtester/` and `research/`) should account for these residual ex-date negative returns, which can inflate measured volatility and max drawdown and bias price-based momentum and short-term reversal signals unless handled explicitly in downstream strategy logic.
+  - **Strict `EQ`-only trading-series filtering (`missing_eq_non_eq_series_provisional`):** `268` `(date, ticker)` rows present in raw Bhavcopies under non-`EQ` series (such as `BE`, including `62` `TATAINVEST` sessions) are excluded under `series_filter="EQ"` with zero forward-fill and retained as diagnostic flags, as confirmed for Week 1 (`@nishtha1111`, `2026-12-27`).
 
 ## 11. Section 9 Sanity Checks and NSE Holiday Handling
 
@@ -253,11 +268,12 @@ For every event matching `policy_treatment == "adjust"`, if `date < ex_date`, it
 - **`No CSV files found in data/raw` on a fresh clone:** `data/raw/`, `data/processed/`, and `data/logs/` are gitignored. Run `download_bhavcopy.py` first to populate `data/raw/` before running `process_bhavcopy.py`, or run `python -m unittest discover -s tests -v` for offline synthetic verification.
 - **Missing `AverageMarketCapitalization30Jun2026.xlsx` or `ind_nifty500list.csv`:** Needed only by `select_universe.py`; normal processing reads tracked `selected_universe.csv` directly and does not require these two files.
 - **Missing-date error (`ERROR: No raw Bhavcopy data found for target date ...`, exit code `1`):** Expected behaviour when `--date YYYY-MM-DD` matches no raw CSV (e.g., an NSE holiday); existing `prices.sqlite`, `prices.csv`, and `sanity_flags.csv` are never altered.
+- **Invalid `--date` or missing SQLite on `--export-only` (`ERROR: ...`, exit code `1`):** Passing a malformed `--date` (strict `YYYY-MM-DD` required) or running `--export-only` before `data/processed/prices.sqlite` exists prints a concise `ERROR:` message to `stderr`, exits with code `1`, and leaves existing SQLite, CSV, and sanity-log files untouched.
 - **Transient NSE HTTP/network failures in `download_log.csv`:** Re-run `download_bhavcopy.py` for the same range; existing valid files in `data/raw/` are skipped automatically while failed dates are retried.
 
 ## 14. Verification and Support
 
-- **Validation plan & records:** See [the validation record](../VALIDATION.md) for Week 1 criteria (`W1-01`–`W1-04`), test records, provisional decisions awaiting `@nishtha1111`, and independent validator sign-off.
+- **Validation plan & records:** See [the validation record](../VALIDATION.md) for Week 1 criteria (`W1-01`–`W1-04`), test records, confirmed Week 1 policies (`@nishtha1111`, `2026-12-27`), and independent validator sign-off.
 - **Reporting issues:** Report data bugs, missing trading dates, or corporate-action discrepancies by opening one GitHub Issue per problem and referencing `Fixes #<issue-number>` in the corresponding pull request (logging resolved fixes in `VALIDATION.md`). Include:
   1. Exact CLI command run and working directory.
   2. Current Git branch and commit SHA (`git rev-parse HEAD`).
