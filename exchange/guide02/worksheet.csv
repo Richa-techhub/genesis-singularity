@@ -1,0 +1,11 @@
+event_num,event,fill_or_action,bids_after,asks_after,total_shares_traded_so_far
+1,L A S 102 4,A rests (sell 4 @ 102),,A:4@102,0
+2,L B S 101 3,B rests (sell 3 @ 101),,B:3@101 A:4@102,0
+3,L C S 101 5,C rests (sell 5 @ 101),,B:3@101 C:5@101 A:4@102,0
+4,L D B 99 6,D rests (buy 6 @ 99),D:6@99,B:3@101 C:5@101 A:4@102,0
+5,L E B 102 6,"E fills 3 with B @ 101; E fills 3 with C @ 101",D:6@99,C:2@101 A:4@102,6
+6,X C,C cancelled (2 remaining removed),D:6@99,A:4@102,6
+7,M F B 0 6,"F fills 4 with A @ 102; F expires 2 remaining",D:6@99,,10
+8,L G B 99 2,G rests (buy 2 @ 99),D:6@99 G:2@99,,10
+9,L H S 98 7,"H fills 6 with D @ 99; H fills 1 with G @ 99",G:1@99,,17
+10,X D,X D rejected (D already filled),G:1@99,,17
