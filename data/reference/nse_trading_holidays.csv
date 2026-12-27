@@ -1,0 +1,90 @@
+date,day,description,holiday_type,muhurat_session,circular_ref,source_url,retrieval_date
+2021-01-26,Tuesday,Republic Day,weekday_closed,False,NSE/CMTR/46623,https://nsearchives.nseindia.com/content/circulars/CMTR46623.pdf,2026-12-23
+2021-03-11,Thursday,Mahashivratri,weekday_closed,False,NSE/CMTR/46623,https://nsearchives.nseindia.com/content/circulars/CMTR46623.pdf,2026-12-23
+2021-03-29,Monday,Holi,weekday_closed,False,NSE/CMTR/46623,https://nsearchives.nseindia.com/content/circulars/CMTR46623.pdf,2026-12-23
+2021-04-02,Friday,Good Friday,weekday_closed,False,NSE/CMTR/46623,https://nsearchives.nseindia.com/content/circulars/CMTR46623.pdf,2026-12-23
+2021-04-14,Wednesday,Dr. Baba Saheb Ambedkar Jayanti,weekday_closed,False,NSE/CMTR/46623,https://nsearchives.nseindia.com/content/circulars/CMTR46623.pdf,2026-12-23
+2021-04-21,Wednesday,Ram Navami,weekday_closed,False,NSE/CMTR/46623,https://nsearchives.nseindia.com/content/circulars/CMTR46623.pdf,2026-12-23
+2021-05-13,Thursday,Id-Ul-Fitr (Ramzan ID),weekday_closed,False,NSE/CMTR/46623,https://nsearchives.nseindia.com/content/circulars/CMTR46623.pdf,2026-12-23
+2021-07-21,Wednesday,Bakri Id,weekday_closed,False,NSE/CMTR/46623,https://nsearchives.nseindia.com/content/circulars/CMTR46623.pdf,2026-12-23
+2021-08-19,Thursday,Moharram,weekday_closed,False,NSE/CMTR/46623,https://nsearchives.nseindia.com/content/circulars/CMTR46623.pdf,2026-12-23
+2021-09-10,Friday,Ganesh Chaturthi,weekday_closed,False,NSE/CMTR/46623,https://nsearchives.nseindia.com/content/circulars/CMTR46623.pdf,2026-12-23
+2021-10-15,Friday,Dussehra,weekday_closed,False,NSE/CMTR/46623,https://nsearchives.nseindia.com/content/circulars/CMTR46623.pdf,2026-12-23
+2021-11-04,Thursday,Diwali-Laxmi Pujan*,weekday_muhurat_session,True,NSE/CMTR/46623;NSE/CMTR/50050,https://nsearchives.nseindia.com/content/circulars/CMTR46623.pdf,2026-12-23
+2021-11-05,Friday,Diwali-Balipratipada,weekday_closed,False,NSE/CMTR/46623,https://nsearchives.nseindia.com/content/circulars/CMTR46623.pdf,2026-12-23
+2021-11-19,Friday,Gurunanak Jayanti,weekday_closed,False,NSE/CMTR/46623,https://nsearchives.nseindia.com/content/circulars/CMTR46623.pdf,2026-12-23
+2022-01-26,Wednesday,Republic Day,weekday_closed,False,NSE/CMTR/50560,https://nsearchives.nseindia.com/content/circulars/CMTR50560.pdf,2026-12-23
+2022-03-01,Tuesday,Mahashivratri,weekday_closed,False,NSE/CMTR/50560,https://nsearchives.nseindia.com/content/circulars/CMTR50560.pdf,2026-12-23
+2022-03-18,Friday,Holi,weekday_closed,False,NSE/CMTR/50560,https://nsearchives.nseindia.com/content/circulars/CMTR50560.pdf,2026-12-23
+2022-04-14,Thursday,Dr. Baba Saheb Ambedkar Jayanti / Mahavir Jayanti,weekday_closed,False,NSE/CMTR/50560,https://nsearchives.nseindia.com/content/circulars/CMTR50560.pdf,2026-12-23
+2022-04-15,Friday,Good Friday,weekday_closed,False,NSE/CMTR/50560,https://nsearchives.nseindia.com/content/circulars/CMTR50560.pdf,2026-12-23
+2022-05-03,Tuesday,Id-Ul-Fitr (Ramzan ID),weekday_closed,False,NSE/CMTR/50560,https://nsearchives.nseindia.com/content/circulars/CMTR50560.pdf,2026-12-23
+2022-08-09,Tuesday,Moharram,weekday_closed,False,NSE/CMTR/50560,https://nsearchives.nseindia.com/content/circulars/CMTR50560.pdf,2026-12-23
+2022-08-15,Monday,Independence Day,weekday_closed,False,NSE/CMTR/50560,https://nsearchives.nseindia.com/content/circulars/CMTR50560.pdf,2026-12-23
+2022-08-31,Wednesday,Ganesh Chaturthi,weekday_closed,False,NSE/CMTR/50560,https://nsearchives.nseindia.com/content/circulars/CMTR50560.pdf,2026-12-23
+2022-10-05,Wednesday,Dussehra,weekday_closed,False,NSE/CMTR/50560,https://nsearchives.nseindia.com/content/circulars/CMTR50560.pdf,2026-12-23
+2022-10-24,Monday,Diwali-Laxmi Pujan*,weekday_muhurat_session,True,NSE/CMTR/50560;NSE/CMTR/54023,https://nsearchives.nseindia.com/content/circulars/CMTR50560.pdf,2026-12-23
+2022-10-26,Wednesday,Diwali-Balipratipada,weekday_closed,False,NSE/CMTR/50560,https://nsearchives.nseindia.com/content/circulars/CMTR50560.pdf,2026-12-23
+2022-11-08,Tuesday,Gurunanak Jayanti,weekday_closed,False,NSE/CMTR/50560,https://nsearchives.nseindia.com/content/circulars/CMTR50560.pdf,2026-12-23
+2023-01-26,Thursday,Republic Day,weekday_closed,False,NSE/CMTR/54757,https://nsearchives.nseindia.com/content/circulars/CMTR54757.pdf,2026-12-23
+2023-03-07,Tuesday,Holi,weekday_closed,False,NSE/CMTR/54757,https://nsearchives.nseindia.com/content/circulars/CMTR54757.pdf,2026-12-23
+2023-03-30,Thursday,Ram Navami,weekday_closed,False,NSE/CMTR/54757,https://nsearchives.nseindia.com/content/circulars/CMTR54757.pdf,2026-12-23
+2023-04-04,Tuesday,Mahavir Jayanti,weekday_closed,False,NSE/CMTR/54757,https://nsearchives.nseindia.com/content/circulars/CMTR54757.pdf,2026-12-23
+2023-04-07,Friday,Good Friday,weekday_closed,False,NSE/CMTR/54757,https://nsearchives.nseindia.com/content/circulars/CMTR54757.pdf,2026-12-23
+2023-04-14,Friday,Dr. Baba Saheb Ambedkar Jayanti,weekday_closed,False,NSE/CMTR/54757,https://nsearchives.nseindia.com/content/circulars/CMTR54757.pdf,2026-12-23
+2023-05-01,Monday,Maharashtra Day,weekday_closed,False,NSE/CMTR/54757,https://nsearchives.nseindia.com/content/circulars/CMTR54757.pdf,2026-12-23
+2023-06-29,Thursday,Bakri Id (revised from 2023-06-28),weekday_closed,False,NSE/CMTR/57285,https://nsearchives.nseindia.com/content/circulars/CMTR57285.zip,2026-12-23
+2023-08-15,Tuesday,Independence Day,weekday_closed,False,NSE/CMTR/54757,https://nsearchives.nseindia.com/content/circulars/CMTR54757.pdf,2026-12-23
+2023-09-19,Tuesday,Ganesh Chaturthi,weekday_closed,False,NSE/CMTR/54757,https://nsearchives.nseindia.com/content/circulars/CMTR54757.pdf,2026-12-23
+2023-10-02,Monday,Mahatma Gandhi Jayanti,weekday_closed,False,NSE/CMTR/54757,https://nsearchives.nseindia.com/content/circulars/CMTR54757.pdf,2026-12-23
+2023-10-24,Tuesday,Dussehra,weekday_closed,False,NSE/CMTR/54757,https://nsearchives.nseindia.com/content/circulars/CMTR54757.pdf,2026-12-23
+2023-11-14,Tuesday,Diwali-Balipratipada,weekday_closed,False,NSE/CMTR/54757,https://nsearchives.nseindia.com/content/circulars/CMTR54757.pdf,2026-12-23
+2023-11-27,Monday,Gurunanak Jayanti,weekday_closed,False,NSE/CMTR/54757,https://nsearchives.nseindia.com/content/circulars/CMTR54757.pdf,2026-12-23
+2023-12-25,Monday,Christmas,weekday_closed,False,NSE/CMTR/54757,https://nsearchives.nseindia.com/content/circulars/CMTR54757.pdf,2026-12-23
+2024-01-22,Monday,Public Holiday under Negotiable Instruments Act,weekday_closed,False,NSE/CMTR/60338,https://nsearchives.nseindia.com/content/circulars/CMTR60338.zip,2026-12-23
+2024-01-26,Friday,Republic Day,weekday_closed,False,NSE/CMTR/59722,https://nsearchives.nseindia.com/content/circulars/CMTR59722.pdf,2026-12-23
+2024-03-08,Friday,Mahashivratri,weekday_closed,False,NSE/CMTR/59722,https://nsearchives.nseindia.com/content/circulars/CMTR59722.pdf,2026-12-23
+2024-03-25,Monday,Holi,weekday_closed,False,NSE/CMTR/59722,https://nsearchives.nseindia.com/content/circulars/CMTR59722.pdf,2026-12-23
+2024-03-29,Friday,Good Friday,weekday_closed,False,NSE/CMTR/59722,https://nsearchives.nseindia.com/content/circulars/CMTR59722.pdf,2026-12-23
+2024-04-11,Thursday,Id-Ul-Fitr (Ramadan Eid),weekday_closed,False,NSE/CMTR/59722,https://nsearchives.nseindia.com/content/circulars/CMTR59722.pdf,2026-12-23
+2024-04-17,Wednesday,Shri Ram Navmi,weekday_closed,False,NSE/CMTR/59722,https://nsearchives.nseindia.com/content/circulars/CMTR59722.pdf,2026-12-23
+2024-05-01,Wednesday,Maharashtra Day,weekday_closed,False,NSE/CMTR/59722,https://nsearchives.nseindia.com/content/circulars/CMTR59722.pdf,2026-12-23
+2024-05-20,Monday,Parliamentary Elections (Mumbai),weekday_closed,False,NSE/CMTR/61518,https://nsearchives.nseindia.com/content/circulars/CMTR61518.pdf,2026-12-23
+2024-06-17,Monday,Bakri Id,weekday_closed,False,NSE/CMTR/59722,https://nsearchives.nseindia.com/content/circulars/CMTR59722.pdf,2026-12-23
+2024-07-17,Wednesday,Moharram,weekday_closed,False,NSE/CMTR/59722,https://nsearchives.nseindia.com/content/circulars/CMTR59722.pdf,2026-12-23
+2024-08-15,Thursday,Independence Day / Parsi New Year,weekday_closed,False,NSE/CMTR/59722,https://nsearchives.nseindia.com/content/circulars/CMTR59722.pdf,2026-12-23
+2024-10-02,Wednesday,Mahatma Gandhi Jayanti,weekday_closed,False,NSE/CMTR/59722,https://nsearchives.nseindia.com/content/circulars/CMTR59722.pdf,2026-12-23
+2024-11-01,Friday,Diwali Laxmi Pujan*,weekday_muhurat_session,True,NSE/CMTR/59722;NSE/CMTR/64628,https://nsearchives.nseindia.com/content/circulars/CMTR59722.pdf,2026-12-23
+2024-11-15,Friday,Gurunanak Jayanti,weekday_closed,False,NSE/CMTR/59722,https://nsearchives.nseindia.com/content/circulars/CMTR59722.pdf,2026-12-23
+2024-11-20,Wednesday,Assembly Elections in Maharashtra,weekday_closed,False,NSE/CMTR/64960,https://nsearchives.nseindia.com/content/circulars/CMTR64960.pdf,2026-12-23
+2024-12-25,Wednesday,Christmas,weekday_closed,False,NSE/CMTR/59722,https://nsearchives.nseindia.com/content/circulars/CMTR59722.pdf,2026-12-23
+2025-02-26,Wednesday,Mahashivratri,weekday_closed,False,NSE/CMTR/65587,https://nsearchives.nseindia.com/content/circulars/CMTR65587.pdf,2026-12-23
+2025-03-14,Friday,Holi,weekday_closed,False,NSE/CMTR/65587,https://nsearchives.nseindia.com/content/circulars/CMTR65587.pdf,2026-12-23
+2025-03-31,Monday,Id-Ul-Fitr (Ramadan Eid),weekday_closed,False,NSE/CMTR/65587,https://nsearchives.nseindia.com/content/circulars/CMTR65587.pdf,2026-12-23
+2025-04-10,Thursday,Shri Mahavir Jayanti,weekday_closed,False,NSE/CMTR/65587,https://nsearchives.nseindia.com/content/circulars/CMTR65587.pdf,2026-12-23
+2025-04-14,Monday,Dr. Baba Saheb Ambedkar Jayanti,weekday_closed,False,NSE/CMTR/65587,https://nsearchives.nseindia.com/content/circulars/CMTR65587.pdf,2026-12-23
+2025-04-18,Friday,Good Friday,weekday_closed,False,NSE/CMTR/65587,https://nsearchives.nseindia.com/content/circulars/CMTR65587.pdf,2026-12-23
+2025-05-01,Thursday,Maharashtra Day,weekday_closed,False,NSE/CMTR/65587,https://nsearchives.nseindia.com/content/circulars/CMTR65587.pdf,2026-12-23
+2025-08-15,Friday,Independence Day,weekday_closed,False,NSE/CMTR/65587,https://nsearchives.nseindia.com/content/circulars/CMTR65587.pdf,2026-12-23
+2025-08-27,Wednesday,Ganesh Chaturthi,weekday_closed,False,NSE/CMTR/65587,https://nsearchives.nseindia.com/content/circulars/CMTR65587.pdf,2026-12-23
+2025-10-02,Thursday,Mahatma Gandhi Jayanti / Dussehra,weekday_closed,False,NSE/CMTR/65587,https://nsearchives.nseindia.com/content/circulars/CMTR65587.pdf,2026-12-23
+2025-10-21,Tuesday,Diwali Laxmi Pujan*,weekday_muhurat_session,True,NSE/CMTR/65587;NSE/CMTR/70319,https://nsearchives.nseindia.com/content/circulars/CMTR65587.pdf,2026-12-23
+2025-10-22,Wednesday,Diwali-Balipratipada,weekday_closed,False,NSE/CMTR/65587,https://nsearchives.nseindia.com/content/circulars/CMTR65587.pdf,2026-12-23
+2025-11-05,Wednesday,Prakash Gurpurb Sri Guru Nanak Dev,weekday_closed,False,NSE/CMTR/65587,https://nsearchives.nseindia.com/content/circulars/CMTR65587.pdf,2026-12-23
+2025-12-25,Thursday,Christmas,weekday_closed,False,NSE/CMTR/65587,https://nsearchives.nseindia.com/content/circulars/CMTR65587.pdf,2026-12-23
+2026-01-15,Thursday,Municipal Corporation Election - Maharashtra,weekday_closed,False,NSE/CMTR/72260,https://nsearchives.nseindia.com/content/circulars/CMTR72260.pdf,2026-12-23
+2026-01-26,Monday,Republic Day,weekday_closed,False,NSE/CMTR/71775,https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf,2026-12-23
+2026-03-03,Tuesday,Holi,weekday_closed,False,NSE/CMTR/71775,https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf,2026-12-23
+2026-03-26,Thursday,Shri Ram Navami,weekday_closed,False,NSE/CMTR/71775,https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf,2026-12-23
+2026-03-31,Tuesday,Shri Mahavir Jayanti,weekday_closed,False,NSE/CMTR/71775,https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf,2026-12-23
+2026-04-03,Friday,Good Friday,weekday_closed,False,NSE/CMTR/71775,https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf,2026-12-23
+2026-04-14,Tuesday,Dr. Baba Saheb Ambedkar Jayanti,weekday_closed,False,NSE/CMTR/71775,https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf,2026-12-23
+2026-05-01,Friday,Maharashtra Day,weekday_closed,False,NSE/CMTR/71775,https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf,2026-12-23
+2026-05-28,Thursday,Bakri Id,weekday_closed,False,NSE/CMTR/71775,https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf,2026-12-23
+2026-06-26,Friday,Muharram,weekday_closed,False,NSE/CMTR/71775,https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf,2026-12-23
+2026-09-14,Monday,Ganesh Chaturthi,weekday_closed,False,NSE/CMTR/71775,https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf,2026-12-23
+2026-10-02,Friday,Mahatma Gandhi Jayanti,weekday_closed,False,NSE/CMTR/71775,https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf,2026-12-23
+2026-10-20,Tuesday,Dussehra,weekday_closed,False,NSE/CMTR/71775,https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf,2026-12-23
+2026-11-10,Tuesday,Diwali-Balipratipada,weekday_closed,False,NSE/CMTR/71775,https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf,2026-12-23
+2026-11-24,Tuesday,Prakash Gurpurb Sri Guru Nanak Dev,weekday_closed,False,NSE/CMTR/71775,https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf,2026-12-23
+2026-12-25,Friday,Christmas,weekday_closed,False,NSE/CMTR/71775,https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf,2026-12-23
