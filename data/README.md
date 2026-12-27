@@ -27,14 +27,12 @@ Install and prepare inputs in this order from the repository root:
 1. **Python runtime:** Python `3.10+` syntax minimum (`download_bhavcopy.py` uses PEP 604 `|` type unions without deferred annotations; Python `3.11+` recommended; verified locally on Python `3.13.17`, Windows `10.0.26300`).
 2. **Virtual environment and Python packages:**
    - **Core pipeline & tests (`download_bhavcopy.py`, `process_bhavcopy.py`, `tests/test_data_pipeline.py`):** `pandas>=2.2` (verified `3.1.2`), `numpy>=2.0` (verified `2.5.5`), and `requests>=2.31` (verified `2.34.2`), alongside standard-library `sqlite3`, `unittest`, `zipfile`, and `csv`.
-   - **Optional tooling:** `openpyxl>=3.1` (only needed to read `.xlsx` if intentionally re-running `select_universe.py`), and `pytest>=8.0` (used by GitHub Actions CI once merged from PR #3). `yfinance` and `pyarrow`/`fastparquet` are not required.
-   - Root `requirements.txt` lives on PR #3 (`chore/week0-governance`) and is not yet present on `data/corporate-actions`:
+   - **Optional tooling:** `openpyxl>=3.1` (only needed to read `.xlsx` if intentionally re-running `select_universe.py`), and `pytest>=8.0` (used by [GitHub Actions CI](../.github/workflows/ci.yml)). `yfinance` and `pyarrow`/`fastparquet` are not required.
+   - Install dependencies directly from [`../requirements.txt`](../requirements.txt) (merged into `main` via PR #3):
 
    ```bash
    python -m venv .venv
    # Activate .venv, then install dependencies:
-   pip install "pandas>=2.2" "numpy>=2.0" "openpyxl>=3.1" "requests>=2.31" "pytest>=8.0"
-   # Once PR #3's requirements.txt is merged into your branch:
    pip install -r requirements.txt
    ```
 
@@ -71,9 +69,9 @@ Run all commands from the **repository root**:
 
    *(Or `python -m unittest tests.test_data_pipeline -v`, or `pytest -v` when `pytest` is installed.)*
 
-   Expected test results (`11` total tests in `tests/test_data_pipeline.py`):
-   - **Without `data/raw/` boundary CSVs (pre-data fresh clone):** `10` passed, `1` skipped, `0` failed (`test_real_boundary_bhavcopies_when_present` calls `skipTest` when `cm08JUN2022bhav.csv`, `cm09JUN2022bhav.csv`, `cm28JUL2022bhav.csv`, and `cm29JUL2022bhav.csv` are absent).
-   - **With `data/raw/` boundary CSVs present (post-data clone or working repo):** all `11` passed, `0` skipped, `0` failed (`test_real_boundary_bhavcopies_when_present` executes against the real raw NSE boundary CSVs).
+   Expected test results (`11` tests in `tests/test_data_pipeline.py`; `18` total repository tests when `discover -s tests` also includes `7` tests in `tests/test_week0_governance.py`):
+   - **Without `data/raw/` boundary CSVs (pre-data fresh clone):** `10` data tests passed, `1` skipped (`17` passed, `1` skipped across the full repo suite), `0` failed (`test_real_boundary_bhavcopies_when_present` calls `skipTest` when `cm08JUN2022bhav.csv`, `cm09JUN2022bhav.csv`, `cm28JUL2022bhav.csv`, and `cm29JUL2022bhav.csv` are absent).
+   - **With `data/raw/` boundary CSVs present (post-data clone or working repo):** all `11` data tests passed (`18/18` across the full repo suite), `0` skipped, `0` failed (`test_real_boundary_bhavcopies_when_present` executes against the real raw NSE boundary CSVs).
 
 2. **Download raw NSE Bhavcopies sequentially (writes unmodified files to `data/raw/`):**
 
@@ -130,7 +128,7 @@ Run all commands from the **repository root**:
 To reproduce on a clean clone:
 
 1. Clone the repository, switch to the target branch, and work from the repository root (`genesis-singularity/`). Confirm tracked files in `data/reference/` (`selected_universe.csv`, `ticker_mappings.csv`, `corporate_actions.csv`, `nse_trading_holidays.csv`, `special_trading_sessions.csv`) exist.
-2. Create a clean virtual environment and install dependencies (`pip install -r requirements.txt` once PR #3 merges, or the explicit package list in Section 3).
+2. Create a clean virtual environment and install dependencies from [`../requirements.txt`](../requirements.txt) (`pip install -r requirements.txt`).
 3. Run offline tests before supplying raw data: `python -m unittest tests.test_data_pipeline -v` (`10` passed, `1` skipped while raw boundary CSVs are absent).
 4. Do **not** run `select_universe.py`; normal rebuilding uses tracked `selected_universe.csv` directly without needing AMFI/NIFTY external files.
 5. Supply `data/raw/` either by copying verified raw NSE Bhavcopy CSVs or by downloading live via `nsearchives.nseindia.com`:
