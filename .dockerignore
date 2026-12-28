@@ -1,0 +1,47 @@
+# Git metadata
+.git
+
+# Virtual environments
+venv
+.venv
+**/.venv
+env
+
+# Build artifacts and caches
+build
+dist
+*.egg-info
+**/__pycache__
+*.py[cod]
+*.pyo
+.pytest_cache
+.ipynb_checkpoints
+
+# Raw/processed datasets, pipeline outputs, and logs
+data/raw
+data/processed
+data/logs
+data/*.csv
+data/*.parquet
+data/*.db
+data/*.sqlite
+data/reference/AverageMarketCapitalization30Jun2026.xlsx
+data/reference/ind_nifty500list.csv
+
+# Unnecessary organizer documentation / PDFs
+docs
+*.pdf
+
+# Local secrets and credentials
+.env
+.env.*
+*.pem
+*.key
+
+# Temporary, OS, and IDE files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode
+.idea
