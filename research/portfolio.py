@@ -6,9 +6,7 @@ Baseline assumptions (NOT specified by the Submission Guide):
 - Maximum single-stock weight: 0.20 via iterative water-filling redistribution.
 - Trailing 20-day volatility targeting (target annualized vol = 0.15, no leverage).
 - Decision-date semantics: emitted `date` is decision date t (never shifted to t + 1).
-- Complete target portfolio on every rebalance date; when all stocks target 0.0,
-  emits explicit 0.0 rows for eligible tickers on date t so the backtester
-  executes a liquidation rebalance to cash.
+- Every rebalance date lists every eligible ticker, with explicit 0.0 rows.
 """
 
 from __future__ import annotations
@@ -266,30 +264,17 @@ def build_target_weights(
             max_total_units=MAX_TOTAL_UNITS,
         )
 
-        positive_tickers = [t for t in eligible_tickers if int(units.loc[t]) > 0]
-        if positive_tickers:
-            for ticker in positive_tickers:
-                u = int(units.loc[ticker])
-                rows.append(
-                    {
-                        "date": str(dt),
-                        "ticker": str(ticker),
-                        "weight": u / WEIGHT_SCALE,
-                        "weight_str": format_weight_units(u),
-                    }
-                )
-        else:
-            # All-cash target rebalance: emit explicit 0.0 rows so the backtester
-            # recognizes the rebalance date and liquidates any prior holdings.
-            for ticker in eligible_tickers:
-                rows.append(
-                    {
-                        "date": str(dt),
-                        "ticker": str(ticker),
-                        "weight": 0.0,
-                        "weight_str": "0.0",
-                    }
-                )
+        # A decision lists every eligible ticker, including those at 0.0.
+        for ticker in eligible_tickers:
+            u = int(units.loc[ticker])
+            rows.append(
+                {
+                    "date": str(dt),
+                    "ticker": str(ticker),
+                    "weight": u / WEIGHT_SCALE,
+                    "weight_str": format_weight_units(u),
+                }
+            )
 
     if not rows:
         return pd.DataFrame(columns=WEIGHT_COLUMNS)
