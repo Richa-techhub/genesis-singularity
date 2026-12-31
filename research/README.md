@@ -14,7 +14,7 @@ python research/main.py --data {prices} --out {weights}
   - `date`: ISO `YYYY-MM-DD` **decision date `t`** (never shifted to execution date `t + 1`).
   - `ticker`: Exact ticker present in `--data` with an observed close on date `t`.
   - `weight`: Finite decimal floored to `1e-10` precision, strictly satisfying `0 <= weight <= 0.20` and per-date `sum(weight) <= 1.0`.
-  - At every rebalance date, emitted rows represent the complete target portfolio (any previously held ticker omitted from that date receives target weight `0.0`). On all-cash rebalance dates, explicit `0.0` rows are emitted for eligible tickers so downstream backtesters execute liquidation.
+  - Every rebalance date lists every ticker with a close that day, including `0.0` weights.
 
 ## Baseline Strategy Assumptions
 
