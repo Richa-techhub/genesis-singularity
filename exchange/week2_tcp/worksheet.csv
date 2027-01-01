@@ -1,0 +1,11 @@
+﻿step,sender,action,ack,fills,best_bid,best_ask,expired
+1,Alice,L 1 S 102 4,ok,none,none,102x4,0
+2,Alice,L 2 S 101 3,ok,none,none,101x3,0
+3,Alice,L 3 S 101 5,ok,none,none,101x8,0
+4,Bob,L 4 B 99 6,ok,none,99x6,101x8,0
+5,Bob,L 5 B 102 6,ok,"5/2@101x3; 5/3@101x3",99x6,101x2,0
+6,Alice,cancel 3,ok,none,99x6,102x4,0
+7,Bob,M 6 B 0 6,ok,6/1@102x4,99x6,none,2
+8,Bob,L 7 B 99 2,ok,none,99x8,none,0
+9,Alice,L 8 S 98 7,ok,"8/4@99x6; 8/7@99x1",99x1,none,0
+10,Bob,cancel 4,rejected,none,99x1,none,0
